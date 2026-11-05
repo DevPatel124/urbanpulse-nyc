@@ -1,0 +1,46 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# ---------- Testing / tooling ----------
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.log
+logs/
+
+# ---------- Secrets ----------
+.env
+.streamlit/secrets.toml
+
+# ---------- OS / IDE ----------
+.DS_Store
+.vscode/
+.idea/
+
+# ---------- Data: keep folder skeleton, never the files ----------
+data/**
+!data/**/
+!data/**/.gitkeep
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.zip
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+
+# ---------- Trained model artifacts ----------
+models/*
+!models/.gitkeep

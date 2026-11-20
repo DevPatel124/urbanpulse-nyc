@@ -274,6 +274,7 @@ def test_report_reconciles_and_names_every_rule(settings):
         "rows_in": 26,
         "rows_removed": 20,
         "rows_kept": 6,
+        "fare_offsets_kept": 0,
         "reconciles": True,
     }
     assert "26 initial − 20 removed = 6 final" in md
@@ -375,3 +376,109 @@ def test_study_window_and_rules_fingerprint():
     base = validate.rules_id(Thresholds(), zones)
     assert base == validate.rules_id(Thresholds(), zones)
     assert base != validate.rules_id(Thresholds(max_speed_mph=90), zones)
+
+
+def flex_offset_month() -> list[dict]:
+    """February Yellow rows exercising the Flex Fare offset exemption."""
+    h = lambda hour: T(2025, 2, 3, hour)  # noqa: E731
+    flex = {
+        "payment_type": 0,
+        "passenger_count": None,
+        "congestion_surcharge": None,
+        "tip_amount": 0.0,
+    }
+    return [
+        trip(pickup=h(8)),
+        trip(pickup=h(9), fare_amount=-4.75, total_amount=3.0, **flex),
+        trip(
+            pickup=h(10), fare_amount=-1.5, total_amount=-1.0,
+            cbd_congestion_fee=0.0, **flex,
+        ),
+        trip(pickup=h(11), fare_amount=0.0, total_amount=-3.25, **flex),
+        trip(
+            pickup=h(12), fare_amount=-4.75, total_amount=3.0,
+            pickup_zone_id=None, **flex,
+        ),
+        trip(
+            pickup=h(13), fare_amount=-24.0, total_amount=-30.0,
+            payment_type=4,
+        ),
+    ]
+
+
+@pytest.fixture
+def offset_settings(settings):
+    write_harmonized(settings, "yellow", 2, flex_offset_month())
+    assert run(settings, services=("yellow",), months=(2,)) == 0
+    return settings
+
+
+def test_fare_offsets_are_kept_with_null_amounts(offset_settings):
+    entry = manifest(offset_settings)["year=2025/month=02/yellow.parquet"]
+    assert entry["rows_in"] == 6
+    assert entry["rows_kept"] == 3
+    assert entry["fare_offsets_kept"] == 2
+    assert entry["rejected_by_rule"] == {"invalid_fare": 2, "missing_zone": 1}
+
+    rows = read(clean.output_path(offset_settings.trips_dir, "yellow", 2))
+    by_hour = {r["pickup_datetime"].hour: r for r in rows}
+    assert sorted(by_hour) == [8, 9, 10]
+    assert (by_hour[8]["fare_amount"], by_hour[8]["total_amount"]) == (
+        14.2, 24.95,
+    )
+    for hour in (9, 10):
+        assert by_hour[hour]["fare_amount"] is None
+        assert by_hour[hour]["total_amount"] is None
+        assert by_hour[hour]["trip_distance"] == 2.5
+    assert by_hour[9]["cbd_congestion_fee"] == 0.75
+
+
+def test_fare_offsets_keep_the_canonical_schema(offset_settings):
+    path = clean.output_path(offset_settings.trips_dir, "yellow", 2)
+    with duckdb.connect() as con:
+        described = con.sql(
+            f"DESCRIBE SELECT * FROM read_parquet('{path}', "
+            "hive_partitioning = false)"
+        ).fetchall()
+    assert [(r[0], r[1]) for r in described] == list(CANONICAL_SCHEMA)
+
+
+def test_rejected_rows_keep_original_amounts(offset_settings):
+    rows = read(clean.output_path(offset_settings.rejected_dir, "yellow", 2))
+    by_hour = {r["pickup_datetime"].hour: r for r in rows}
+
+    offset = by_hour[12]
+    assert offset["rejection_rule"] == "missing_zone"
+    assert (offset["fare_amount"], offset["total_amount"]) == (-4.75, 3.0)
+    assert offset["fare_offset"] is True
+    assert offset["flag_invalid_fare"] is False
+
+    zero_fare = by_hour[11]
+    assert zero_fare["rejection_rule"] == "invalid_fare"
+    assert zero_fare["fare_offset"] is False
+
+    refund = by_hour[13]
+    assert refund["rejection_rule"] == "invalid_fare"
+    assert refund["fare_offset"] is False
+
+
+def test_report_counts_fare_offsets(offset_settings):
+    md = (offset_settings.report_dir / "data_quality_report.md").read_text()
+    payload = json.loads(
+        (offset_settings.report_dir / "data_quality_report.json").read_text()
+    )
+    assert "## Flex Fare offset records kept" in md
+    assert payload["totals"]["fare_offsets_kept"] == 2
+    assert payload["totals"]["rows_kept"] == 3
+    assert payload["fare_offset"]["nulled_columns"] == [
+        "fare_amount", "total_amount",
+    ]
+
+
+def test_fare_offset_rule_is_part_of_the_fingerprint(monkeypatch):
+    zones = validate.Zones(tuple(range(1, 266)), (264,))
+    base = validate.rules_id(Thresholds(), zones)
+    monkeypatch.setattr(
+        validate, "FARE_OFFSET_CONDITION", "payment_type = 99"
+    )
+    assert validate.rules_id(Thresholds(), zones) != base

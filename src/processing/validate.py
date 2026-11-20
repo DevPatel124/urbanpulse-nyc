@@ -15,6 +15,13 @@ fail each rule regardless of order.
 Every input row lands in exactly one of the two outputs; the script checks
 that kept + rejected equals the harmonized count for every file.
 
+Flex Fare offset records (payment_type 0 with a negative fare_amount) are
+real trips whose upfront price is settled outside the trip record: the
+fare_amount only cancels the fixed surcharges and total_amount is a small
+residual. They are exempt from invalid_fare and kept in the analysis layer
+with fare_amount and total_amount set to NULL, so trip counts include them
+and fare statistics exclude them. Rejected files keep the original amounts.
+
 Run from the repository root:
     python -m src.processing.validate --months 1
     python -m src.processing.validate
@@ -58,6 +65,10 @@ TRIP_KEY = [
     "dropoff_zone_id",
 ]
 DUPLICATE_RULE = "duplicate_trip"
+
+FARE_OFFSET_COLUMN = "fare_offset"
+FARE_OFFSET_CONDITION = "payment_type = 0 AND fare_amount < 0"
+FARE_OFFSET_NULLED = ("fare_amount", "total_amount")
 
 
 @dataclass(frozen=True)
@@ -198,9 +209,11 @@ def build_rules(
         ),
         Rule(
             "invalid_fare", "Financial and distance",
-            "Fare or total amount is null or negative",
-            "fare_amount IS NULL OR fare_amount < 0 "
-            "OR total_amount IS NULL OR total_amount < 0",
+            "Fare or total amount is null or negative; Flex Fare offset "
+            "records (payment_type 0, negative fare) are exempt and kept "
+            "with both amounts set to NULL",
+            f"NOT {FARE_OFFSET_COLUMN} AND (fare_amount IS NULL "
+            "OR fare_amount < 0 OR total_amount IS NULL OR total_amount < 0)",
         ),
         Rule(
             "extreme_distance", "Physical outliers",
@@ -233,12 +246,19 @@ def duplicate_rule() -> Rule:
 def rules_id(thresholds: Thresholds, zones: Zones) -> str:
     """Fingerprint the rule set, so changing a rule rebuilds outputs."""
     rules = build_rules(thresholds, zones, YEAR, 1) + [duplicate_rule()]
-    text = json.dumps([asdict(rule) for rule in rules], sort_keys=True)
+    text = json.dumps(
+        {
+            "rules": [asdict(rule) for rule in rules],
+            "fare_offset": [FARE_OFFSET_CONDITION, *FARE_OFFSET_NULLED],
+        },
+        sort_keys=True,
+    )
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
 def classify_sql(source: Path, rules: list[Rule]) -> str:
-    """Return SQL adding one flag per rule and the rejection_rule column."""
+    """Return SQL adding the fare_offset marker, one flag per rule and the
+    rejection_rule column."""
     flags = ",\n       ".join(
         f"coalesce(({rule.condition}), false) AS flag_{rule.name}"
         for rule in rules
@@ -249,10 +269,15 @@ def classify_sql(source: Path, rules: list[Rule]) -> str:
     key = ", ".join(TRIP_KEY)
     order = ", ".join(CANONICAL_COLUMNS)
     return f"""
-WITH flagged AS (
+WITH source AS (
+  SELECT *,
+       coalesce(({FARE_OFFSET_CONDITION}), false) AS {FARE_OFFSET_COLUMN}
+  FROM read_parquet({sql_literal(source)}, hive_partitioning = false)
+),
+flagged AS (
   SELECT *,
        {flags}
-  FROM read_parquet({sql_literal(source)}, hive_partitioning = false)
+  FROM source
 ),
 first_failure AS (
   SELECT *, CASE {first} END AS first_rule FROM flagged
@@ -269,6 +294,24 @@ FROM first_failure"""
 
 def partition_path(root: Path, service: str, month: int) -> Path:
     return clean.output_path(root, service, month)
+
+
+def kept_columns_sql() -> str:
+    """Canonical columns, with fare and total NULL for fare offset records."""
+    return ", ".join(
+        f"CASE WHEN {FARE_OFFSET_COLUMN} THEN NULL ELSE {column} END "
+        f"AS {column}"
+        if column in FARE_OFFSET_NULLED else column
+        for column in CANONICAL_COLUMNS
+    )
+
+
+def count_fare_offsets(con, path: Path) -> int:
+    """Kept rows whose amounts were set to NULL (rule 9 rejects all others)."""
+    return con.sql(
+        f"SELECT count(*) FROM read_parquet({sql_literal(path)}, "
+        "hive_partitioning = false) WHERE fare_amount IS NULL"
+    ).fetchall()[0][0]
 
 
 def count_by(con, path: Path, rules: list[Rule]) -> tuple[dict, dict]:
@@ -329,11 +372,12 @@ def validate_file(
     flag_columns = ", ".join(f"flag_{rule.name}" for rule in rules)
     outputs = {
         kept_path: (
-            f"SELECT {columns} FROM ({query}) "
+            f"SELECT {kept_columns_sql()} FROM ({query}) "
             "WHERE rejection_rule IS NULL ORDER BY pickup_datetime"
         ),
         rejected_path: (
-            f"SELECT {columns}, rejection_rule, {flag_columns} "
+            f"SELECT {columns}, rejection_rule, {flag_columns}, "
+            f"{FARE_OFFSET_COLUMN} "
             f"FROM ({query}) WHERE rejection_rule IS NOT NULL "
             "ORDER BY rejection_rule, pickup_datetime"
         ),
@@ -358,6 +402,7 @@ def validate_file(
                 f"equal {rows_in:,} input rows"
             )
         by_rule, flagged = count_by(con, temps[rejected_path], rules)
+        offsets = count_fare_offsets(con, temps[kept_path])
     except BaseException as exc:
         for tmp in temps.values():
             tmp.unlink(missing_ok=True)
@@ -375,6 +420,7 @@ def validate_file(
         "rows_in": rows_in,
         "rows_kept": kept,
         "rows_rejected": rejected,
+        "fare_offsets_kept": offsets,
         "rejected_by_rule": by_rule,
         "failing_any_order": flagged,
         "seconds": round(seconds, 1),
@@ -383,12 +429,14 @@ def validate_file(
         ),
     }
     log.info(
-        "%s %d-%02d: %s in, %s kept, %s rejected (%.2f%%), %.1fs",
+        "%s %d-%02d: %s in, %s kept (%s fare offsets), %s rejected "
+        "(%.2f%%), %.1fs",
         service,
         YEAR,
         month,
         f"{rows_in:,}",
         f"{kept:,}",
+        f"{offsets:,}",
         f"{rejected:,}",
         100 * rejected / rows_in if rows_in else 0.0,
         seconds,
@@ -441,6 +489,12 @@ def build_report(
     def rule_total(name, key="rejected_by_rule", service=None):
         return sum(
             e[key].get(name, 0) for e in entries
+            if service is None or e["service"] == service
+        )
+
+    def offsets(service=None):
+        return sum(
+            e.get("fare_offsets_kept", 0) for e in entries
             if service is None or e["service"] == service
         )
 
@@ -520,6 +574,17 @@ def build_report(
         overlap,
     )
     monthly_table = _table(["Month"] + services, monthly)
+    offset_rows = [
+        [s, f"{offsets(s):,}", _pct(offsets(s), total("rows_kept", s))]
+        for s in services
+    ]
+    offset_rows.append([
+        "**all**", f"**{offsets():,}**", f"**{_pct(offsets(), kept)}**",
+    ])
+    offset_table = _table(
+        ["Service", "Kept with NULL fare/total", "% of final rows"],
+        offset_rows,
+    )
     t = thresholds
     markdown = f"""# UrbanPulse NYC: Data Quality Report
 
@@ -532,6 +597,16 @@ TLC trip records: {month_text}; services: {", ".join(services)}.
 
 Reconciliation: {rows_in:,} initial − {removed:,} removed = \
 {kept:,} final → **{check}**
+
+## Flex Fare offset records kept
+
+Flex Fare trips (payment_type 0) whose fare_amount is negative are not
+refunds: the fare only cancels the fixed surcharges and the upfront price is
+settled outside the trip record. They pass every other rule as real trips,
+so they are kept with fare_amount and total_amount set to NULL. Count them
+in trip volumes; fare and total statistics skip them automatically.
+
+{offset_table}
 
 ## Rows removed per rule
 
@@ -568,11 +643,16 @@ total ${t.max_total_amount:,.0f}
         "services": services,
         "thresholds": asdict(thresholds),
         "unknown_zone_ids": list(zones.unknown),
+        "fare_offset": {
+            "condition": FARE_OFFSET_CONDITION,
+            "nulled_columns": list(FARE_OFFSET_NULLED),
+        },
         "rules": [asdict(rule) for rule in rules],
         "totals": {
             "rows_in": rows_in,
             "rows_removed": removed,
             "rows_kept": kept,
+            "fare_offsets_kept": offsets(),
             "reconciles": balanced,
         },
         "files": entries,

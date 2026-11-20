@@ -1,0 +1,859 @@
+{
+  "generated_at": "2026-11-20T07:30:57+00:00",
+  "service": "yellow",
+  "rule": "invalid_fare",
+  "timings_s": {
+    "schema": 0.0,
+    "headline": 0.03,
+    "state_matrix": 0.01,
+    "by_payment_type": 0.01,
+    "payment_rate": 0.04,
+    "by_provider": 0.0,
+    "by_month": 0.12,
+    "amount_profile": 0.04,
+    "top_negative_fares": 0.01,
+    "flex_fare_components": 0.01,
+    "flex_fare_identity": 2.47,
+    "provider_payment": 0.08,
+    "incidence_by_rule": 0.01,
+    "mirror_check": 3.23
+  },
+  "schema": {
+    "view": "trips",
+    "canonical_columns": [
+      {
+        "position": 1,
+        "column": "service_type",
+        "type": "VARCHAR"
+      },
+      {
+        "position": 2,
+        "column": "provider_id",
+        "type": "VARCHAR"
+      },
+      {
+        "position": 3,
+        "column": "pickup_datetime",
+        "type": "TIMESTAMP"
+      },
+      {
+        "position": 4,
+        "column": "dropoff_datetime",
+        "type": "TIMESTAMP"
+      },
+      {
+        "position": 5,
+        "column": "pickup_zone_id",
+        "type": "INTEGER"
+      },
+      {
+        "position": 6,
+        "column": "dropoff_zone_id",
+        "type": "INTEGER"
+      },
+      {
+        "position": 7,
+        "column": "passenger_count",
+        "type": "INTEGER"
+      },
+      {
+        "position": 8,
+        "column": "payment_type",
+        "type": "INTEGER"
+      },
+      {
+        "position": 9,
+        "column": "trip_distance",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 10,
+        "column": "trip_duration_minutes",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 11,
+        "column": "fare_amount",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 12,
+        "column": "tip_amount",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 13,
+        "column": "tolls_amount",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 14,
+        "column": "congestion_surcharge",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 15,
+        "column": "cbd_congestion_fee",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 16,
+        "column": "airport_fee",
+        "type": "DOUBLE"
+      },
+      {
+        "position": 17,
+        "column": "total_amount",
+        "type": "DOUBLE"
+      }
+    ],
+    "canonical_order_matches": true,
+    "extra_columns": [
+      "month",
+      "year"
+    ]
+  },
+  "headline": {
+    "n_invalid_fare": 804845,
+    "n_yellow_harmonized": 48722602,
+    "n_yellow_rejected": 1520145,
+    "pct_of_yellow": 1.652,
+    "pct_of_yellow_rejected": 52.95
+  },
+  "state_matrix": {
+    "columns": [
+      "fare_state",
+      "total_state",
+      "n_rows",
+      "pct"
+    ],
+    "rows": [
+      [
+        "negative",
+        "negative",
+        799896,
+        99.39
+      ],
+      [
+        "zero",
+        "negative",
+        4948,
+        0.61
+      ],
+      [
+        "negative",
+        "positive",
+        1,
+        0.0
+      ]
+    ]
+  },
+  "by_payment_type": {
+    "columns": [
+      "payment_type",
+      "payment_label",
+      "n_rows",
+      "pct",
+      "fare_null",
+      "fare_negative",
+      "total_null",
+      "total_negative",
+      "avg_fare",
+      "avg_total"
+    ],
+    "rows": [
+      [
+        4,
+        "Dispute",
+        513447,
+        63.79,
+        0,
+        513317,
+        0,
+        513446,
+        -24.1,
+        -30.29
+      ],
+      [
+        2,
+        "Cash",
+        190728,
+        23.7,
+        0,
+        185959,
+        0,
+        190728,
+        -24.48,
+        -30.68
+      ],
+      [
+        3,
+        "No charge",
+        99549,
+        12.37,
+        0,
+        99510,
+        0,
+        99549,
+        -22.01,
+        -27.82
+      ],
+      [
+        1,
+        "Credit card",
+        1120,
+        0.14,
+        0,
+        1111,
+        0,
+        1120,
+        -12.94,
+        -20.92
+      ],
+      [
+        0,
+        "Flex Fare trip",
+        1,
+        0.0,
+        0,
+        0,
+        0,
+        1,
+        0.0,
+        -4.75
+      ]
+    ]
+  },
+  "payment_rate": {
+    "columns": [
+      "payment_type",
+      "payment_label",
+      "n_all",
+      "n_invalid",
+      "pct_invalid"
+    ],
+    "rows": [
+      [
+        0,
+        "Flex Fare trip",
+        11611894,
+        1,
+        0.0
+      ],
+      [
+        1,
+        "Credit card",
+        31054000,
+        1120,
+        0.0
+      ],
+      [
+        2,
+        "Cash",
+        4654345,
+        190728,
+        4.1
+      ],
+      [
+        3,
+        "No charge",
+        308147,
+        99549,
+        32.31
+      ],
+      [
+        4,
+        "Dispute",
+        1094213,
+        513447,
+        46.92
+      ],
+      [
+        5,
+        "Unknown",
+        3,
+        0,
+        0.0
+      ]
+    ]
+  },
+  "by_provider": {
+    "columns": [
+      "provider_id",
+      "n_rows",
+      "pct",
+      "fare_null",
+      "fare_negative"
+    ],
+    "rows": [
+      [
+        "2",
+        804845,
+        100.0,
+        0,
+        799897
+      ]
+    ]
+  },
+  "by_month": {
+    "columns": [
+      "month",
+      "n_yellow",
+      "n_invalid",
+      "pct_invalid",
+      "fare_null",
+      "fare_negative"
+    ],
+    "rows": [
+      [
+        1,
+        3475234,
+        59499,
+        1.71,
+        0,
+        59182
+      ],
+      [
+        2,
+        3577542,
+        55046,
+        1.54,
+        0,
+        54659
+      ],
+      [
+        3,
+        4145229,
+        68525,
+        1.65,
+        0,
+        68119
+      ],
+      [
+        4,
+        3970568,
+        72447,
+        1.82,
+        0,
+        72150
+      ],
+      [
+        5,
+        4591844,
+        77983,
+        1.7,
+        0,
+        77448
+      ],
+      [
+        6,
+        4322949,
+        73787,
+        1.71,
+        0,
+        73296
+      ],
+      [
+        7,
+        3898971,
+        76265,
+        1.96,
+        0,
+        75980
+      ],
+      [
+        8,
+        3574080,
+        77385,
+        2.17,
+        0,
+        77140
+      ],
+      [
+        9,
+        4251019,
+        78333,
+        1.84,
+        0,
+        77954
+      ],
+      [
+        10,
+        4428708,
+        68312,
+        1.54,
+        0,
+        67904
+      ],
+      [
+        11,
+        4181432,
+        48505,
+        1.16,
+        0,
+        48015
+      ],
+      [
+        12,
+        4304997,
+        48758,
+        1.13,
+        0,
+        48050
+      ]
+    ]
+  },
+  "amount_profile": {
+    "columns": [
+      "fare_state",
+      "n_rows",
+      "median_distance",
+      "pct_zero_distance",
+      "median_duration_min",
+      "median_fare",
+      "median_total",
+      "pct_tip_negative",
+      "pct_cbd_fee_negative",
+      "pct_congestion_negative"
+    ],
+    "rows": [
+      [
+        "negative",
+        799897,
+        1.48,
+        6.77,
+        11.32,
+        -13.5,
+        -18.95,
+        0.21,
+        63.21,
+        78.88
+      ],
+      [
+        "zero",
+        4948,
+        0.06,
+        32.54,
+        3.05,
+        0.0,
+        -3.25,
+        0.04,
+        68.71,
+        88.22
+      ]
+    ]
+  },
+  "top_negative_fares": {
+    "columns": [
+      "fare_amount",
+      "n_rows",
+      "pct_of_negative"
+    ],
+    "rows": [
+      [
+        -3.0,
+        57531,
+        7.19
+      ],
+      [
+        -70.0,
+        51960,
+        6.5
+      ],
+      [
+        -7.2,
+        27988,
+        3.5
+      ],
+      [
+        -7.9,
+        27822,
+        3.48
+      ],
+      [
+        -8.6,
+        27613,
+        3.45
+      ],
+      [
+        -9.3,
+        27421,
+        3.43
+      ],
+      [
+        -6.5,
+        26744,
+        3.34
+      ],
+      [
+        -10.0,
+        26553,
+        3.32
+      ],
+      [
+        -10.7,
+        25115,
+        3.14
+      ],
+      [
+        -11.4,
+        23940,
+        2.99
+      ],
+      [
+        -5.8,
+        23842,
+        2.98
+      ],
+      [
+        -12.1,
+        22508,
+        2.81
+      ],
+      [
+        -12.8,
+        20649,
+        2.58
+      ],
+      [
+        -5.1,
+        20291,
+        2.54
+      ],
+      [
+        -13.5,
+        19418,
+        2.43
+      ]
+    ]
+  },
+  "flex_fare_components": {
+    "columns": [
+      "fare_amount",
+      "congestion_surcharge",
+      "cbd_congestion_fee",
+      "total_minus_tip_tolls_airport",
+      "n_rows",
+      "pct"
+    ],
+    "rows": [
+      [
+        0.0,
+        null,
+        -0.75,
+        -4.75,
+        1,
+        100.0
+      ]
+    ]
+  },
+  "flex_fare_identity": {
+    "columns": [
+      "grp",
+      "n_rows",
+      "median_fare",
+      "median_total",
+      "median_tip",
+      "median_distance",
+      "median_duration_min",
+      "pct_total_is_passthrough",
+      "pct_fare_offsets_fixed",
+      "pct_congestion_null"
+    ],
+    "rows": [
+      [
+        "rejected Flex Fare (invalid_fare)",
+        1,
+        0.0,
+        -4.75,
+        0.0,
+        5.64,
+        32.1,
+        0.0,
+        0.0,
+        100.0
+      ],
+      [
+        "validated Flex Fare",
+        11600469,
+        18.83,
+        23.5,
+        0.0,
+        2.52,
+        16.4,
+        0.01,
+        0.0,
+        100.0
+      ],
+      [
+        "validated Credit card",
+        30460434,
+        13.5,
+        22.29,
+        3.3,
+        1.71,
+        12.8,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "provider_payment": {
+    "columns": [
+      "provider_id",
+      "payment_type",
+      "payment_label",
+      "n_all",
+      "n_invalid",
+      "pct_invalid"
+    ],
+    "rows": [
+      [
+        "1",
+        0,
+        "Flex Fare trip",
+        1579612,
+        0,
+        0.0
+      ],
+      [
+        "1",
+        1,
+        "Credit card",
+        6897876,
+        0,
+        0.0
+      ],
+      [
+        "1",
+        2,
+        "Cash",
+        936578,
+        0,
+        0.0
+      ],
+      [
+        "1",
+        3,
+        "No charge",
+        104331,
+        0,
+        0.0
+      ],
+      [
+        "1",
+        4,
+        "Dispute",
+        68473,
+        0,
+        0.0
+      ],
+      [
+        "1",
+        5,
+        "Unknown",
+        3,
+        0,
+        0.0
+      ],
+      [
+        "2",
+        0,
+        "Flex Fare trip",
+        10008300,
+        1,
+        0.0
+      ],
+      [
+        "2",
+        1,
+        "Credit card",
+        23695509,
+        1120,
+        0.0
+      ],
+      [
+        "2",
+        2,
+        "Cash",
+        3649535,
+        190728,
+        5.23
+      ],
+      [
+        "2",
+        3,
+        "No charge",
+        199259,
+        99549,
+        49.96
+      ],
+      [
+        "2",
+        4,
+        "Dispute",
+        1023243,
+        513447,
+        50.18
+      ],
+      [
+        "6",
+        0,
+        "Flex Fare trip",
+        23982,
+        0,
+        0.0
+      ],
+      [
+        "7",
+        1,
+        "Credit card",
+        460615,
+        0,
+        0.0
+      ],
+      [
+        "7",
+        2,
+        "Cash",
+        68232,
+        0,
+        0.0
+      ],
+      [
+        "7",
+        3,
+        "No charge",
+        4557,
+        0,
+        0.0
+      ],
+      [
+        "7",
+        4,
+        "Dispute",
+        2497,
+        0,
+        0.0
+      ]
+    ]
+  },
+  "incidence_by_rule": {
+    "columns": [
+      "rejection_rule",
+      "n_rows",
+      "pct"
+    ],
+    "rows": [
+      [
+        "invalid_fare",
+        804845,
+        99.68
+      ],
+      [
+        "missing_zone",
+        1874,
+        0.23
+      ],
+      [
+        "extreme_distance",
+        362,
+        0.04
+      ],
+      [
+        "excessive_duration",
+        107,
+        0.01
+      ],
+      [
+        "non_positive_duration",
+        103,
+        0.01
+      ],
+      [
+        "dropoff_before_pickup",
+        94,
+        0.01
+      ],
+      [
+        "excessive_speed",
+        21,
+        0.0
+      ],
+      [
+        "duplicate_trip",
+        10,
+        0.0
+      ],
+      [
+        "outside_source_month",
+        2,
+        0.0
+      ]
+    ]
+  },
+  "mirror_check": {
+    "n_negative_fare": 799897,
+    "same_trip_any": 715441,
+    "exact_reversal_any": 715441,
+    "same_trip_validated": 715221,
+    "exact_reversal_validated": 715221,
+    "pct_same_trip_any": 89.44,
+    "pct_exact_reversal_any": 89.44,
+    "pct_same_trip_validated": 89.41,
+    "pct_exact_reversal_validated": 89.41,
+    "by_payment": {
+      "columns": [
+        "payment_type",
+        "payment_label",
+        "n_negative_fare",
+        "same_trip_any",
+        "exact_reversal_any",
+        "pct_exact_reversal"
+      ],
+      "rows": [
+        [
+          4,
+          "Dispute",
+          513317,
+          458349,
+          458349,
+          89.29
+        ],
+        [
+          2,
+          "Cash",
+          185959,
+          166106,
+          166106,
+          89.32
+        ],
+        [
+          3,
+          "No charge",
+          99510,
+          89938,
+          89938,
+          90.38
+        ],
+        [
+          1,
+          "Credit card",
+          1111,
+          1048,
+          1048,
+          94.33
+        ]
+      ]
+    }
+  },
+  "summary": [
+    "804,845 Yellow rows were first rejected by invalid_fare (1.652% of Yellow, 52.95% of Yellow rejections).",
+    "Fare state: 799,897 negative (99.39%), 0 null (0.00%), 4,948 with a valid fare but a null/negative total (0.61%).",
+    "Largest payment_type groups: Dispute 63.79%, Cash 23.7%, No charge 12.37%.",
+    "Rejected Flex Fare rows (1): median fare 0.0, median total -4.75; 0.0% have total = tip + tolls + airport fee and 0.0% have fare = -(congestion surcharge + CBD fee + $1.50).",
+    "Of 799,897 negative-fare rows, 89.44% share timestamps and zones with a positive-fare Yellow row and 89.44% carry its exact opposite fare (reversal records); 89.41% mirror a trip that is in the validated layer.",
+    "807,418 Yellow rows have an invalid fare in total: 804,845 reached rule 9 and 2,573 were removed first by an earlier rule."
+  ]
+}

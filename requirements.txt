@@ -34,3 +34,8 @@ flake8==7.5.0
 
 # --- Notebooks (EDA) ---
 ipykernel==7.4.0
+
+matplotlib==3.11.2
+nbconvert==7.17.2
+pyogrio==0.13.0
+pyproj==3.8.0

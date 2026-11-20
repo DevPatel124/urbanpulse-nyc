@@ -44,3 +44,8 @@ data/**
 # ---------- Trained model artifacts ----------
 models/*
 !models/.gitkeep
+
+!data/aggregates/
+!data/aggregates/*.parquet
+!data/aggregates/*.geojson
+!data/aggregates/*.json

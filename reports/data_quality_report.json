@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-20T01:32:30+00:00",
+  "generated_at": "2026-11-20T07:26:35+00:00",
   "months": [
     1,
     2,
@@ -28,6 +28,13 @@
   "unknown_zone_ids": [
     264
   ],
+  "fare_offset": {
+    "condition": "payment_type = 0 AND fare_amount < 0",
+    "nulled_columns": [
+      "fare_amount",
+      "total_amount"
+    ]
+  },
   "rules": [
     {
       "name": "missing_timestamp",
@@ -80,8 +87,8 @@
     {
       "name": "invalid_fare",
       "group": "Financial and distance",
-      "description": "Fare or total amount is null or negative",
-      "condition": "fare_amount IS NULL OR fare_amount < 0 OR total_amount IS NULL OR total_amount < 0"
+      "description": "Fare or total amount is null or negative; Flex Fare offset records (payment_type 0, negative fare) are exempt and kept with both amounts set to NULL",
+      "condition": "NOT fare_offset AND (fare_amount IS NULL OR fare_amount < 0 OR total_amount IS NULL OR total_amount < 0)"
     },
     {
       "name": "extreme_distance",
@@ -110,8 +117,9 @@
   ],
   "totals": {
     "rows_in": 292903661,
-    "rows_removed": 3634578,
-    "rows_kept": 289269083,
+    "rows_removed": 1588405,
+    "rows_kept": 291315256,
+    "fare_offsets_kept": 2046176,
     "reconciles": true
   },
   "files": [
@@ -120,18 +128,19 @@
       "month": 1,
       "source_written_at": "2026-11-20T00:19:08+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 48326,
       "rows_kept": 47297,
       "rows_rejected": 1029,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "outside_study_year": 5,
-        "excessive_speed": 76,
-        "non_positive_duration": 15,
-        "outside_source_month": 37,
         "extreme_distance": 22,
         "missing_zone": 496,
         "invalid_fare": 145,
+        "excessive_speed": 76,
+        "non_positive_duration": 15,
+        "outside_source_month": 37,
         "excessive_duration": 233
       },
       "failing_any_order": {
@@ -150,17 +159,18 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:29:21+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 1,
       "source_written_at": "2026-11-20T00:19:11+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 20405666,
       "rows_kept": 20401700,
       "rows_rejected": 3966,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "invalid_fare": 2426,
         "duplicate_trip": 41,
@@ -185,30 +195,31 @@
         "excessive_speed": 2,
         "duplicate_trip": 41
       },
-      "seconds": 5.7,
-      "written_at": "2026-11-20T01:29:26+00:00"
+      "seconds": 5.2,
+      "written_at": "2026-11-20T07:25:43+00:00"
     },
     {
       "service": "yellow",
       "month": 1,
       "source_written_at": "2026-11-20T00:19:08+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 3475226,
-      "rows_kept": 3311381,
-      "rows_rejected": 163845,
+      "rows_kept": 3396159,
+      "rows_rejected": 79067,
+      "fare_offsets_kept": 84778,
       "rejected_by_rule": {
-        "duplicate_trip": 10,
-        "non_positive_duration": 1325,
-        "outside_source_month": 1,
-        "excessive_speed": 718,
-        "invalid_fare": 144299,
-        "missing_zone": 16015,
-        "extreme_distance": 136,
-        "extreme_total": 1,
         "outside_study_year": 21,
         "dropoff_before_pickup": 124,
-        "excessive_duration": 1195
+        "excessive_duration": 1195,
+        "invalid_fare": 59499,
+        "duplicate_trip": 11,
+        "extreme_distance": 157,
+        "extreme_total": 1,
+        "missing_zone": 16015,
+        "excessive_speed": 718,
+        "non_positive_duration": 1325,
+        "outside_source_month": 1
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -219,33 +230,34 @@
         "non_positive_duration": 2051,
         "excessive_duration": 1203,
         "invalid_distance": 0,
-        "invalid_fare": 144439,
+        "invalid_fare": 59617,
         "extreme_distance": 162,
         "extreme_total": 3,
         "excessive_speed": 899,
-        "duplicate_trip": 10
+        "duplicate_trip": 11
       },
       "seconds": 0.9,
-      "written_at": "2026-11-20T01:29:21+00:00"
+      "written_at": "2026-11-20T07:25:25+00:00"
     },
     {
       "service": "green",
       "month": 2,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 46621,
       "rows_kept": 45232,
       "rows_rejected": 1389,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_speed": 248,
-        "non_positive_duration": 18,
-        "outside_source_month": 19,
-        "invalid_fare": 155,
         "extreme_distance": 19,
         "missing_zone": 491,
+        "invalid_fare": 155,
         "dropoff_before_pickup": 210,
-        "excessive_duration": 229
+        "excessive_duration": 229,
+        "excessive_speed": 248,
+        "non_positive_duration": 18,
+        "outside_source_month": 19
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -263,25 +275,26 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 2,
       "source_written_at": "2026-11-20T00:21:01+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19339461,
       "rows_kept": 19337597,
       "rows_rejected": 1864,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_speed": 3,
-        "non_positive_duration": 4,
-        "duplicate_trip": 42,
+        "invalid_fare": 517,
         "extreme_distance": 1272,
         "missing_zone": 6,
-        "invalid_fare": 517,
-        "excessive_duration": 20
+        "excessive_speed": 3,
+        "non_positive_duration": 4,
+        "excessive_duration": 20,
+        "duplicate_trip": 42
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -298,29 +311,30 @@
         "excessive_speed": 3,
         "duplicate_trip": 42
       },
-      "seconds": 4.8,
-      "written_at": "2026-11-20T01:31:30+00:00"
+      "seconds": 4.3,
+      "written_at": "2026-11-20T07:25:47+00:00"
     },
     {
       "service": "yellow",
       "month": 2,
       "source_written_at": "2026-11-20T00:20:55+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 3577543,
-      "rows_kept": 3374385,
-      "rows_rejected": 203158,
+      "rows_kept": 3502193,
+      "rows_rejected": 75350,
+      "fare_offsets_kept": 127809,
       "rejected_by_rule": {
-        "invalid_fare": 182879,
-        "duplicate_trip": 10,
-        "dropoff_before_pickup": 93,
-        "excessive_duration": 1113,
+        "duplicate_trip": 12,
+        "excessive_speed": 586,
         "non_positive_duration": 4533,
         "outside_source_month": 31,
-        "excessive_speed": 585,
-        "missing_zone": 13771,
-        "extreme_distance": 140,
-        "extreme_total": 3
+        "dropoff_before_pickup": 93,
+        "excessive_duration": 1113,
+        "invalid_fare": 55046,
+        "extreme_distance": 162,
+        "extreme_total": 3,
+        "missing_zone": 13771
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -331,32 +345,33 @@
         "non_positive_duration": 5164,
         "excessive_duration": 1133,
         "invalid_distance": 0,
-        "invalid_fare": 183043,
+        "invalid_fare": 55165,
         "extreme_distance": 172,
         "extreme_total": 8,
         "excessive_speed": 765,
-        "duplicate_trip": 10
+        "duplicate_trip": 12
       },
       "seconds": 0.9,
-      "written_at": "2026-11-20T01:31:14+00:00"
+      "written_at": "2026-11-20T07:25:26+00:00"
     },
     {
       "service": "green",
       "month": 3,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 51539,
       "rows_kept": 49842,
       "rows_rejected": 1697,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "invalid_fare": 150,
-        "dropoff_before_pickup": 308,
-        "excessive_duration": 228,
         "excessive_speed": 404,
         "non_positive_duration": 23,
         "outside_source_month": 9,
         "duplicate_trip": 1,
+        "invalid_fare": 150,
+        "dropoff_before_pickup": 308,
+        "excessive_duration": 228,
         "extreme_distance": 17,
         "missing_zone": 557
       },
@@ -376,23 +391,24 @@
         "duplicate_trip": 1
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 3,
       "source_written_at": "2026-11-20T00:21:03+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 20536879,
       "rows_kept": 20534892,
       "rows_rejected": 1987,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "excessive_speed": 9,
         "non_positive_duration": 4,
-        "duplicate_trip": 49,
-        "extreme_distance": 1526,
         "invalid_fare": 380,
+        "extreme_distance": 1526,
+        "duplicate_trip": 49,
         "excessive_duration": 19
       },
       "failing_any_order": {
@@ -410,28 +426,29 @@
         "excessive_speed": 9,
         "duplicate_trip": 49
       },
-      "seconds": 4.8,
-      "written_at": "2026-11-20T01:31:35+00:00"
+      "seconds": 4.7,
+      "written_at": "2026-11-20T07:25:52+00:00"
     },
     {
       "service": "yellow",
       "month": 3,
       "source_written_at": "2026-11-20T00:20:55+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4145257,
-      "rows_kept": 3898408,
-      "rows_rejected": 246849,
+      "rows_kept": 4038791,
+      "rows_rejected": 106466,
+      "fare_offsets_kept": 140383,
       "rejected_by_rule": {
+        "outside_study_year": 2,
+        "extreme_distance": 201,
+        "extreme_total": 11,
+        "missing_zone": 13954,
+        "duplicate_trip": 19,
+        "invalid_fare": 68525,
+        "excessive_speed": 721,
         "non_positive_duration": 21562,
         "outside_source_month": 31,
-        "excessive_speed": 719,
-        "outside_study_year": 2,
-        "invalid_fare": 208946,
-        "duplicate_trip": 16,
-        "missing_zone": 13954,
-        "extreme_distance": 168,
-        "extreme_total": 11,
         "dropoff_before_pickup": 81,
         "excessive_duration": 1359
       },
@@ -444,33 +461,34 @@
         "non_positive_duration": 22280,
         "excessive_duration": 1373,
         "invalid_distance": 0,
-        "invalid_fare": 209132,
+        "invalid_fare": 68672,
         "extreme_distance": 214,
         "extreme_total": 17,
         "excessive_speed": 961,
-        "duplicate_trip": 16
+        "duplicate_trip": 19
       },
       "seconds": 1.0,
-      "written_at": "2026-11-20T01:31:15+00:00"
+      "written_at": "2026-11-20T07:25:27+00:00"
     },
     {
       "service": "green",
       "month": 4,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 52132,
       "rows_kept": 50503,
       "rows_rejected": 1629,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "dropoff_before_pickup": 307,
-        "excessive_duration": 264,
+        "excessive_speed": 368,
+        "non_positive_duration": 13,
+        "outside_source_month": 12,
         "invalid_fare": 126,
         "extreme_distance": 19,
         "missing_zone": 520,
-        "excessive_speed": 368,
-        "non_positive_duration": 13,
-        "outside_source_month": 12
+        "dropoff_before_pickup": 307,
+        "excessive_duration": 264
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -488,24 +506,25 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 4,
       "source_written_at": "2026-11-20T00:21:05+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19753983,
       "rows_kept": 19752129,
       "rows_rejected": 1854,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "invalid_fare": 342,
         "duplicate_trip": 50,
-        "extreme_distance": 1431,
-        "extreme_total": 1,
         "excessive_speed": 4,
         "non_positive_duration": 3,
+        "invalid_fare": 342,
+        "extreme_distance": 1431,
+        "extreme_total": 1,
         "excessive_duration": 23
       },
       "failing_any_order": {
@@ -524,28 +543,29 @@
         "duplicate_trip": 50
       },
       "seconds": 4.5,
-      "written_at": "2026-11-20T01:31:40+00:00"
+      "written_at": "2026-11-20T07:25:56+00:00"
     },
     {
       "service": "yellow",
       "month": 4,
       "source_written_at": "2026-11-20T00:20:56+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 3970553,
-      "rows_kept": 3734093,
-      "rows_rejected": 236460,
+      "rows_kept": 3848452,
+      "rows_rejected": 122101,
+      "fare_offsets_kept": 114359,
       "rejected_by_rule": {
+        "invalid_fare": 72447,
         "duplicate_trip": 9,
+        "excessive_speed": 683,
         "non_positive_duration": 33963,
         "outside_source_month": 7,
-        "excessive_speed": 682,
         "dropoff_before_pickup": 162,
         "excessive_duration": 1368,
-        "invalid_fare": 186835,
-        "missing_zone": 13167,
-        "extreme_distance": 262,
-        "extreme_total": 5
+        "extreme_distance": 290,
+        "extreme_total": 5,
+        "missing_zone": 13167
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -556,33 +576,34 @@
         "non_positive_duration": 34769,
         "excessive_duration": 1384,
         "invalid_distance": 0,
-        "invalid_fare": 187018,
+        "invalid_fare": 72597,
         "extreme_distance": 306,
         "extreme_total": 8,
         "excessive_speed": 1002,
         "duplicate_trip": 9
       },
       "seconds": 1.0,
-      "written_at": "2026-11-20T01:31:16+00:00"
+      "written_at": "2026-11-20T07:25:28+00:00"
     },
     {
       "service": "green",
       "month": 5,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 55399,
       "rows_kept": 53719,
       "rows_rejected": 1680,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
+        "invalid_fare": 168,
+        "extreme_distance": 20,
+        "missing_zone": 610,
         "excessive_speed": 334,
         "non_positive_duration": 27,
         "outside_source_month": 10,
         "dropoff_before_pickup": 256,
-        "excessive_duration": 255,
-        "invalid_fare": 168,
-        "extreme_distance": 20,
-        "missing_zone": 610
+        "excessive_duration": 255
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -600,24 +621,25 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 5,
       "source_written_at": "2026-11-20T00:21:07+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 21091193,
       "rows_kept": 21088989,
       "rows_rejected": 2204,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_speed": 4,
-        "non_positive_duration": 5,
+        "invalid_fare": 324,
+        "excessive_duration": 37,
         "extreme_distance": 1790,
         "duplicate_trip": 44,
-        "invalid_fare": 324,
-        "excessive_duration": 37
+        "excessive_speed": 4,
+        "non_positive_duration": 5
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -634,30 +656,31 @@
         "excessive_speed": 4,
         "duplicate_trip": 44
       },
-      "seconds": 5.4,
-      "written_at": "2026-11-20T01:31:45+00:00"
+      "seconds": 5.0,
+      "written_at": "2026-11-20T07:26:01+00:00"
     },
     {
       "service": "yellow",
       "month": 5,
       "source_written_at": "2026-11-20T00:20:56+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4591845,
-      "rows_kept": 4186372,
-      "rows_rejected": 405473,
+      "rows_kept": 4433913,
+      "rows_rejected": 157932,
+      "fare_offsets_kept": 247541,
       "rejected_by_rule": {
-        "invalid_fare": 325578,
-        "duplicate_trip": 6,
-        "dropoff_before_pickup": 100,
-        "excessive_duration": 1307,
-        "extreme_distance": 297,
-        "extreme_total": 2,
-        "missing_zone": 13942,
-        "outside_study_year": 1,
         "non_positive_duration": 63421,
         "outside_source_month": 23,
-        "excessive_speed": 796
+        "excessive_speed": 800,
+        "dropoff_before_pickup": 100,
+        "excessive_duration": 1307,
+        "invalid_fare": 77983,
+        "duplicate_trip": 6,
+        "extreme_distance": 347,
+        "extreme_total": 2,
+        "missing_zone": 13942,
+        "outside_study_year": 1
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -668,31 +691,32 @@
         "non_positive_duration": 64272,
         "excessive_duration": 1313,
         "invalid_distance": 0,
-        "invalid_fare": 325804,
+        "invalid_fare": 78146,
         "extreme_distance": 370,
         "extreme_total": 5,
         "excessive_speed": 1175,
         "duplicate_trip": 6
       },
-      "seconds": 1.1,
-      "written_at": "2026-11-20T01:31:17+00:00"
+      "seconds": 1.2,
+      "written_at": "2026-11-20T07:25:29+00:00"
     },
     {
       "service": "green",
       "month": 6,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 49390,
       "rows_kept": 47803,
       "rows_rejected": 1587,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
+        "invalid_fare": 155,
+        "dropoff_before_pickup": 260,
+        "excessive_duration": 162,
         "excessive_speed": 394,
         "non_positive_duration": 15,
         "outside_source_month": 14,
-        "dropoff_before_pickup": 260,
-        "excessive_duration": 162,
-        "invalid_fare": 155,
         "extreme_distance": 9,
         "missing_zone": 578
       },
@@ -712,25 +736,26 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 6,
       "source_written_at": "2026-11-20T00:21:09+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19868009,
       "rows_kept": 19864658,
       "rows_rejected": 3351,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "duplicate_trip": 63,
-        "excessive_speed": 3,
-        "invalid_fare": 486,
         "extreme_distance": 2206,
         "extreme_total": 1,
         "missing_zone": 563,
-        "excessive_duration": 29
+        "invalid_fare": 486,
+        "excessive_duration": 29,
+        "excessive_speed": 3
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -747,29 +772,30 @@
         "excessive_speed": 3,
         "duplicate_trip": 63
       },
-      "seconds": 4.9,
-      "written_at": "2026-11-20T01:31:50+00:00"
+      "seconds": 4.7,
+      "written_at": "2026-11-20T07:26:06+00:00"
     },
     {
       "service": "yellow",
       "month": 6,
       "source_written_at": "2026-11-20T00:20:57+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4322960,
-      "rows_kept": 3963961,
-      "rows_rejected": 358999,
+      "rows_kept": 4165975,
+      "rows_rejected": 156985,
+      "fare_offsets_kept": 202015,
       "rejected_by_rule": {
-        "invalid_fare": 275849,
-        "excessive_speed": 1118,
         "non_positive_duration": 67669,
         "outside_source_month": 20,
-        "duplicate_trip": 11,
-        "extreme_distance": 186,
+        "excessive_speed": 1120,
+        "invalid_fare": 73787,
+        "extreme_distance": 230,
         "extreme_total": 3,
         "missing_zone": 12750,
         "dropoff_before_pickup": 231,
-        "excessive_duration": 1162
+        "excessive_duration": 1162,
+        "duplicate_trip": 13
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -780,32 +806,33 @@
         "non_positive_duration": 68583,
         "excessive_duration": 1175,
         "invalid_distance": 0,
-        "invalid_fare": 276056,
+        "invalid_fare": 73943,
         "extreme_distance": 264,
         "extreme_total": 6,
         "excessive_speed": 1396,
-        "duplicate_trip": 11
+        "duplicate_trip": 13
       },
       "seconds": 1.1,
-      "written_at": "2026-11-20T01:31:18+00:00"
+      "written_at": "2026-11-20T07:25:30+00:00"
     },
     {
       "service": "green",
       "month": 7,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 48205,
       "rows_kept": 47161,
       "rows_rejected": 1044,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "excessive_speed": 162,
         "non_positive_duration": 8,
         "outside_source_month": 11,
+        "excessive_duration": 202,
         "invalid_fare": 124,
         "extreme_distance": 15,
-        "missing_zone": 522,
-        "excessive_duration": 202
+        "missing_zone": 522
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -823,26 +850,27 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 7,
       "source_written_at": "2026-11-20T00:21:10+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19653012,
       "rows_kept": 19649322,
       "rows_rejected": 3690,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_duration": 47,
         "invalid_fare": 467,
+        "extreme_distance": 2588,
+        "extreme_total": 3,
+        "missing_zone": 534,
         "excessive_speed": 4,
         "non_positive_duration": 1,
         "duplicate_trip": 46,
-        "extreme_distance": 2588,
-        "extreme_total": 3,
-        "missing_zone": 534
+        "excessive_duration": 47
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -859,29 +887,30 @@
         "excessive_speed": 4,
         "duplicate_trip": 46
       },
-      "seconds": 5.5,
-      "written_at": "2026-11-20T01:31:55+00:00"
+      "seconds": 4.6,
+      "written_at": "2026-11-20T07:26:11+00:00"
     },
     {
       "service": "yellow",
       "month": 7,
       "source_written_at": "2026-11-20T00:20:57+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 3898963,
-      "rows_kept": 3584095,
-      "rows_rejected": 314868,
+      "rows_kept": 3754974,
+      "rows_rejected": 143989,
+      "fare_offsets_kept": 170879,
       "rejected_by_rule": {
-        "duplicate_trip": 7,
-        "outside_study_year": 1,
-        "missing_zone": 10353,
-        "extreme_distance": 204,
-        "invalid_fare": 247171,
-        "dropoff_before_pickup": 1,
-        "excessive_duration": 923,
+        "excessive_speed": 693,
         "non_positive_duration": 55510,
         "outside_source_month": 6,
-        "excessive_speed": 692
+        "extreme_distance": 229,
+        "missing_zone": 10353,
+        "outside_study_year": 1,
+        "dropoff_before_pickup": 1,
+        "excessive_duration": 923,
+        "invalid_fare": 76265,
+        "duplicate_trip": 8
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -892,30 +921,31 @@
         "non_positive_duration": 56064,
         "excessive_duration": 934,
         "invalid_distance": 0,
-        "invalid_fare": 247375,
+        "invalid_fare": 76432,
         "extreme_distance": 274,
         "extreme_total": 8,
         "excessive_speed": 947,
-        "duplicate_trip": 7
+        "duplicate_trip": 8
       },
-      "seconds": 1.2,
-      "written_at": "2026-11-20T01:31:19+00:00"
+      "seconds": 1.0,
+      "written_at": "2026-11-20T07:25:31+00:00"
     },
     {
       "service": "green",
       "month": 8,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 46306,
       "rows_kept": 45187,
       "rows_rejected": 1119,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "extreme_distance": 12,
-        "missing_zone": 598,
         "excessive_speed": 160,
         "non_positive_duration": 6,
         "outside_source_month": 21,
+        "extreme_distance": 12,
+        "missing_zone": 598,
         "excessive_duration": 196,
         "invalid_fare": 126
       },
@@ -935,17 +965,18 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 8,
       "source_written_at": "2026-11-20T00:21:12+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19271461,
       "rows_kept": 19267283,
       "rows_rejected": 4178,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "excessive_speed": 3,
         "extreme_distance": 2567,
@@ -969,29 +1000,30 @@
         "excessive_speed": 4,
         "duplicate_trip": 58
       },
-      "seconds": 7.0,
-      "written_at": "2026-11-20T01:32:02+00:00"
+      "seconds": 4.5,
+      "written_at": "2026-11-20T07:26:15+00:00"
     },
     {
       "service": "yellow",
       "month": 8,
       "source_written_at": "2026-11-20T00:20:57+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 3574091,
-      "rows_kept": 3254232,
-      "rows_rejected": 319859,
+      "rows_kept": 3438054,
+      "rows_rejected": 136037,
+      "fare_offsets_kept": 183822,
       "rejected_by_rule": {
-        "excessive_speed": 728,
-        "non_positive_duration": 47337,
-        "outside_source_month": 16,
-        "outside_study_year": 1,
+        "invalid_fare": 77385,
         "duplicate_trip": 8,
-        "invalid_fare": 261238,
-        "extreme_distance": 169,
+        "extreme_distance": 196,
         "missing_zone": 9339,
         "dropoff_before_pickup": 2,
-        "excessive_duration": 1021
+        "excessive_duration": 1021,
+        "outside_study_year": 1,
+        "non_positive_duration": 47337,
+        "outside_source_month": 16,
+        "excessive_speed": 732
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1002,32 +1034,33 @@
         "non_positive_duration": 47833,
         "excessive_duration": 1028,
         "invalid_distance": 0,
-        "invalid_fare": 261437,
+        "invalid_fare": 77557,
         "extreme_distance": 245,
         "extreme_total": 8,
         "excessive_speed": 941,
         "duplicate_trip": 8
       },
       "seconds": 0.9,
-      "written_at": "2026-11-20T01:31:20+00:00"
+      "written_at": "2026-11-20T07:25:32+00:00"
     },
     {
       "service": "green",
       "month": 9,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 48893,
       "rows_kept": 47920,
       "rows_rejected": 973,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "invalid_fare": 109,
-        "excessive_duration": 133,
+        "extreme_distance": 12,
+        "missing_zone": 539,
         "excessive_speed": 140,
         "non_positive_duration": 8,
         "outside_source_month": 32,
-        "extreme_distance": 12,
-        "missing_zone": 539
+        "excessive_duration": 133
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1045,24 +1078,25 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 9,
       "source_written_at": "2026-11-20T00:21:14+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 19434641,
       "rows_kept": 19431078,
       "rows_rejected": 3563,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_speed": 4,
-        "excessive_duration": 66,
         "invalid_fare": 1041,
+        "excessive_duration": 66,
         "extreme_distance": 1880,
         "extreme_total": 3,
         "missing_zone": 515,
+        "excessive_speed": 4,
         "duplicate_trip": 54
       },
       "failing_any_order": {
@@ -1080,28 +1114,29 @@
         "excessive_speed": 4,
         "duplicate_trip": 54
       },
-      "seconds": 7.6,
-      "written_at": "2026-11-20T01:32:10+00:00"
+      "seconds": 4.5,
+      "written_at": "2026-11-20T07:26:20+00:00"
     },
     {
       "service": "yellow",
       "month": 9,
       "source_written_at": "2026-11-20T00:20:58+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4251015,
-      "rows_kept": 3928614,
-      "rows_rejected": 322401,
+      "rows_kept": 4103175,
+      "rows_rejected": 147840,
+      "fare_offsets_kept": 174561,
       "rejected_by_rule": {
+        "invalid_fare": 78333,
+        "excessive_duration": 1204,
         "duplicate_trip": 11,
-        "invalid_fare": 252921,
-        "extreme_distance": 158,
-        "extreme_total": 3,
-        "missing_zone": 10631,
-        "excessive_speed": 817,
         "non_positive_duration": 56649,
         "outside_source_month": 7,
-        "excessive_duration": 1204
+        "excessive_speed": 818,
+        "extreme_distance": 184,
+        "extreme_total": 3,
+        "missing_zone": 10631
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1112,31 +1147,32 @@
         "non_positive_duration": 57179,
         "excessive_duration": 1209,
         "invalid_distance": 0,
-        "invalid_fare": 253100,
+        "invalid_fare": 78476,
         "extreme_distance": 214,
         "extreme_total": 4,
         "excessive_speed": 1059,
         "duplicate_trip": 11
       },
-      "seconds": 1.0,
-      "written_at": "2026-11-20T01:31:21+00:00"
+      "seconds": 1.1,
+      "written_at": "2026-11-20T07:25:33+00:00"
     },
     {
       "service": "green",
       "month": 10,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 49416,
       "rows_kept": 48372,
       "rows_rejected": 1044,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "excessive_speed": 121,
-        "non_positive_duration": 6,
-        "outside_source_month": 21,
         "invalid_fare": 125,
         "extreme_distance": 17,
         "missing_zone": 577,
+        "excessive_speed": 121,
+        "non_positive_duration": 6,
+        "outside_source_month": 21,
         "excessive_duration": 177
       },
       "failing_any_order": {
@@ -1155,26 +1191,27 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 10,
       "source_written_at": "2026-11-20T00:21:15+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 21308701,
       "rows_kept": 21304446,
       "rows_rejected": 4255,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "invalid_fare": 1748,
         "excessive_duration": 61,
+        "excessive_speed": 4,
+        "non_positive_duration": 1,
+        "duplicate_trip": 71,
         "extreme_distance": 1943,
         "extreme_total": 2,
-        "missing_zone": 425,
-        "duplicate_trip": 71,
-        "excessive_speed": 4,
-        "non_positive_duration": 1
+        "missing_zone": 425
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1191,28 +1228,29 @@
         "excessive_speed": 6,
         "duplicate_trip": 71
       },
-      "seconds": 7.1,
-      "written_at": "2026-11-20T01:32:17+00:00"
+      "seconds": 5.3,
+      "written_at": "2026-11-20T07:26:25+00:00"
     },
     {
       "service": "yellow",
       "month": 10,
       "source_written_at": "2026-11-20T00:20:58+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4428699,
-      "rows_kept": 4025149,
-      "rows_rejected": 403550,
+      "rows_kept": 4278344,
+      "rows_rejected": 150355,
+      "fare_offsets_kept": 253196,
       "rejected_by_rule": {
         "non_positive_duration": 67435,
         "outside_source_month": 13,
-        "excessive_speed": 876,
-        "dropoff_before_pickup": 1,
-        "excessive_duration": 1241,
-        "invalid_fare": 321551,
-        "duplicate_trip": 11,
+        "excessive_speed": 877,
+        "invalid_fare": 68312,
+        "duplicate_trip": 14,
+        "extreme_distance": 193,
         "missing_zone": 12269,
-        "extreme_distance": 153
+        "dropoff_before_pickup": 1,
+        "excessive_duration": 1241
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1223,33 +1261,34 @@
         "non_positive_duration": 67968,
         "excessive_duration": 1254,
         "invalid_distance": 0,
-        "invalid_fare": 321716,
+        "invalid_fare": 68440,
         "extreme_distance": 229,
         "extreme_total": 2,
         "excessive_speed": 1122,
-        "duplicate_trip": 11
+        "duplicate_trip": 14
       },
-      "seconds": 1.2,
-      "written_at": "2026-11-20T01:31:22+00:00"
+      "seconds": 1.1,
+      "written_at": "2026-11-20T07:25:35+00:00"
     },
     {
       "service": "green",
       "month": 11,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 46912,
       "rows_kept": 45967,
       "rows_rejected": 945,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
         "excessive_speed": 117,
         "non_positive_duration": 10,
         "outside_source_month": 21,
-        "extreme_distance": 21,
-        "missing_zone": 464,
-        "invalid_fare": 138,
         "dropoff_before_pickup": 3,
         "excessive_duration": 170,
+        "invalid_fare": 138,
+        "extreme_distance": 21,
+        "missing_zone": 464,
         "duplicate_trip": 1
       },
       "failing_any_order": {
@@ -1268,27 +1307,28 @@
         "duplicate_trip": 1
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     },
     {
       "service": "hvfhv",
       "month": 11,
       "source_written_at": "2026-11-20T00:21:17+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 20818240,
       "rows_kept": 20801478,
       "rows_rejected": 16762,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
+        "duplicate_trip": 53,
+        "dropoff_before_pickup": 12203,
+        "excessive_duration": 66,
+        "invalid_fare": 1929,
         "excessive_speed": 181,
         "non_positive_duration": 2,
-        "invalid_fare": 1929,
-        "duplicate_trip": 53,
         "extreme_distance": 1809,
         "extreme_total": 1,
-        "missing_zone": 518,
-        "dropoff_before_pickup": 12203,
-        "excessive_duration": 66
+        "missing_zone": 518
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1305,30 +1345,31 @@
         "excessive_speed": 182,
         "duplicate_trip": 53
       },
-      "seconds": 6.9,
-      "written_at": "2026-11-20T01:32:24+00:00"
+      "seconds": 5.0,
+      "written_at": "2026-11-20T07:26:30+00:00"
     },
     {
       "service": "yellow",
       "month": 11,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4181444,
-      "rows_kept": 3710711,
-      "rows_rejected": 470733,
+      "rows_kept": 4057511,
+      "rows_rejected": 123933,
+      "fare_offsets_kept": 346800,
       "rejected_by_rule": {
-        "outside_study_year": 3,
-        "excessive_speed": 805,
+        "duplicate_trip": 13,
+        "excessive_speed": 808,
         "non_positive_duration": 60138,
         "outside_source_month": 21,
-        "dropoff_before_pickup": 1429,
-        "excessive_duration": 1347,
-        "invalid_fare": 395354,
-        "extreme_distance": 147,
+        "extreme_distance": 192,
         "extreme_total": 2,
         "missing_zone": 11475,
-        "duplicate_trip": 12
+        "invalid_fare": 48505,
+        "outside_study_year": 3,
+        "dropoff_before_pickup": 1429,
+        "excessive_duration": 1347
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1339,29 +1380,30 @@
         "non_positive_duration": 62120,
         "excessive_duration": 1363,
         "invalid_distance": 0,
-        "invalid_fare": 395587,
+        "invalid_fare": 48608,
         "extreme_distance": 223,
         "extreme_total": 10,
         "excessive_speed": 1001,
-        "duplicate_trip": 12
+        "duplicate_trip": 13
       },
       "seconds": 1.1,
-      "written_at": "2026-11-20T01:31:23+00:00"
+      "written_at": "2026-11-20T07:25:36+00:00"
     },
     {
       "service": "green",
       "month": 12,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "414308aa3036",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 48236,
       "rows_kept": 47165,
       "rows_rejected": 1071,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
-        "outside_study_year": 15,
+        "invalid_fare": 151,
         "extreme_distance": 22,
         "missing_zone": 549,
-        "invalid_fare": 151,
+        "outside_study_year": 15,
         "excessive_duration": 209,
         "excessive_speed": 105,
         "non_positive_duration": 12,
@@ -1383,26 +1425,27 @@
         "duplicate_trip": 0
       },
       "seconds": 0.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:38+00:00"
     },
     {
       "service": "hvfhv",
       "month": 12,
       "source_written_at": "2026-11-20T00:21:19+00:00",
       "source_transform_id": "9d4b4b71ff59",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 22108438,
       "rows_kept": 22103059,
       "rows_rejected": 5379,
+      "fare_offsets_kept": 0,
       "rejected_by_rule": {
+        "invalid_fare": 3017,
+        "excessive_duration": 39,
         "excessive_speed": 4,
         "non_positive_duration": 3,
         "extreme_distance": 1741,
         "extreme_total": 2,
         "missing_zone": 496,
-        "invalid_fare": 3017,
-        "duplicate_trip": 77,
-        "excessive_duration": 39
+        "duplicate_trip": 77
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1419,29 +1462,30 @@
         "excessive_speed": 4,
         "duplicate_trip": 77
       },
-      "seconds": 6.5,
-      "written_at": "2026-11-20T01:32:30+00:00"
+      "seconds": 5.5,
+      "written_at": "2026-11-20T07:26:35+00:00"
     },
     {
       "service": "yellow",
       "month": 12,
       "source_written_at": "2026-11-20T00:20:59+00:00",
       "source_transform_id": "23e239c990e4",
-      "rules_id": "aa2ac3653c94",
+      "rules_id": "c4838e18cc61",
       "rows_in": 4305006,
-      "rows_kept": 4184883,
-      "rows_rejected": 120123,
+      "rows_kept": 4184916,
+      "rows_rejected": 120090,
+      "fare_offsets_kept": 33,
       "rejected_by_rule": {
-        "excessive_speed": 775,
-        "non_positive_duration": 57553,
-        "outside_source_month": 9,
+        "invalid_fare": 48758,
         "dropoff_before_pickup": 2,
         "excessive_duration": 1542,
-        "duplicate_trip": 27,
-        "invalid_fare": 48793,
-        "extreme_distance": 185,
+        "excessive_speed": 776,
+        "non_positive_duration": 57553,
+        "outside_source_month": 9,
+        "extreme_distance": 186,
         "extreme_total": 1,
-        "missing_zone": 11236
+        "missing_zone": 11236,
+        "duplicate_trip": 27
       },
       "failing_any_order": {
         "missing_timestamp": 0,
@@ -1452,14 +1496,14 @@
         "non_positive_duration": 58021,
         "excessive_duration": 1547,
         "invalid_distance": 0,
-        "invalid_fare": 48887,
+        "invalid_fare": 48852,
         "extreme_distance": 197,
         "extreme_total": 6,
         "excessive_speed": 974,
         "duplicate_trip": 27
       },
       "seconds": 1.1,
-      "written_at": "2026-11-20T01:31:25+00:00"
+      "written_at": "2026-11-20T07:25:37+00:00"
     }
   ]
 }

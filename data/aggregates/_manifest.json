@@ -1,0 +1,136 @@
+{
+  "built_at": "2026-11-20T18:22:31+00:00",
+  "source_trips": 291315256,
+  "cbd_zones": 38,
+  "zones_sha256": "2d5d53424f98a596377623be26cfe3dbf0e01f618bdcbda9e91d72bb0560f81f",
+  "quantile_method": "approx_quantile",
+  "folder_size_mb": 10.62,
+  "tables": {
+    "cbd_daily": {
+      "description": "service x date x CBD segment, all measures, fee period",
+      "rows": 5193,
+      "bytes": 661137,
+      "sha256": "3396e1d0e598a3433c8bb6e61af2b7dd9112baea158fd72c5af756a238b985fa",
+      "seconds": 4.9,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:22:08+00:00"
+    },
+    "cbd_launch": {
+      "description": "Thu-Sat Jan 2-4 vs. Jan 9-25 by service x CBD segment x weekday",
+      "rows": 82,
+      "bytes": 22398,
+      "sha256": "d5b0d66b9c1fb71b36f27961947ca9710a320da599f563cf4ec86bb3623eee82",
+      "seconds": 0.0,
+      "reconciled_trips": null,
+      "built_at": "2026-11-20T18:22:08+00:00"
+    },
+    "cbd_monthly": {
+      "description": "service x month x CBD segment (re-aggregated from cbd_daily)",
+      "rows": 180,
+      "bytes": 37679,
+      "sha256": "6fd45e85501319abe86e1eacec46b12bb8384fbc7874e8b92adc47a3ac7489b1",
+      "seconds": 0.0,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:22:08+00:00"
+    },
+    "correlations": {
+      "description": "service x feature pair: Pearson corr() and pair count",
+      "rows": 198,
+      "bytes": 2878,
+      "sha256": "59dfa2601963ce7b18ea640a27075a9bd8bcadf517e5d1365ba3c5747070d88c",
+      "seconds": 22.8,
+      "reconciled_trips": null,
+      "built_at": "2026-11-20T18:22:31+00:00"
+    },
+    "fare_tip_borough": {
+      "description": "service x pickup borough, all measures",
+      "rows": 21,
+      "bytes": 9673,
+      "sha256": "105096b9d0b4e2427cbf964afb117fc3535a1fc96b71920c4456eff0057b40c9",
+      "seconds": 4.0,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:22:03+00:00"
+    },
+    "fare_tip_hourly": {
+      "description": "service x day type x hour, all measures",
+      "rows": 144,
+      "bytes": 32784,
+      "sha256": "4da14686794cc274cff70041ea53cda8973e5aadb3cd8083b328a9d77e3ac998",
+      "seconds": 3.8,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:21:59+00:00"
+    },
+    "fare_tip_payment": {
+      "description": "service x payment_type, all measures",
+      "rows": 13,
+      "bytes": 7537,
+      "sha256": "b0db04aff6aa8504a61aa573a6ca0b90136fe4d1afca203be074890871189732",
+      "seconds": 3.3,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:21:55+00:00"
+    },
+    "histograms": {
+      "description": "service x metric x fixed-width bin (last bin is overflow)",
+      "rows": 1362,
+      "bytes": 7361,
+      "sha256": "8e7b2dfdf0b3fb35772478517af5b7f88f465acfd1600083ead98046fd044b4d",
+      "seconds": 7.5,
+      "reconciled_trips": null,
+      "built_at": "2026-11-20T18:21:40+00:00"
+    },
+    "od_flows": {
+      "description": "service x pickup zone x dropoff zone, trips, fare, speed",
+      "rows": 140114,
+      "bytes": 6408641,
+      "sha256": "32e347e80b00649e75c13f5a72a622cf229e5066ee552c3d981f752c3c631bdd",
+      "seconds": 2.4,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:21:33+00:00"
+    },
+    "quantiles": {
+      "description": "service x metric: n, mean, min, p01-p99, max",
+      "rows": 18,
+      "bytes": 4235,
+      "sha256": "5f185d4d9a6d167471cbc41a5854bd2abf4c721afe66f7c3ffa769e084f1a5fc",
+      "seconds": 11.7,
+      "reconciled_trips": null,
+      "built_at": "2026-11-20T18:21:52+00:00"
+    },
+    "volume_daily": {
+      "description": "service x date, all measures, holiday and fee-period flags",
+      "rows": 1095,
+      "bytes": 168697,
+      "sha256": "f8c7b8413ebd9d084e14f7577f6e88f87415a91e6f02fd4ac7928c7e82158abf",
+      "seconds": 3.4,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:21:20+00:00"
+    },
+    "volume_hourly": {
+      "description": "service x month x weekday x hour, all measures",
+      "rows": 6048,
+      "bytes": 764689,
+      "sha256": "1cb8bf25066539bcc412996faa3dfae3f99b9d967c54c2550731230e12e83eaa",
+      "seconds": 3.5,
+      "reconciled_trips": 291315256,
+      "built_at": "2026-11-20T18:21:17+00:00"
+    },
+    "zone_hourly": {
+      "description": "service x pickup/dropoff x zone x day type x hour, light measures",
+      "rows": 68217,
+      "bytes": 2300555,
+      "sha256": "722d97649cf3e7a6a970fb3a4ab02148c61b06bb94b79a91b9d96a3b68c661dd",
+      "seconds": 3.0,
+      "reconciled_trips": 582630512,
+      "built_at": "2026-11-20T18:21:30+00:00"
+    },
+    "zone_stats": {
+      "description": "service x pickup/dropoff x zone, all measures, zone attributes",
+      "rows": 1557,
+      "bytes": 234765,
+      "sha256": "f335bf64d857ba1ded133d5d3703312392164a598bbb8d79c982552fc09ad6aa",
+      "seconds": 6.9,
+      "reconciled_trips": 582630512,
+      "built_at": "2026-11-20T18:21:27+00:00"
+    }
+  }
+}

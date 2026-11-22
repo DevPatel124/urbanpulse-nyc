@@ -490,3 +490,29 @@ def test_raise_open_file_limit_never_lowers():
     assert after == before or before == resource.RLIM_INFINITY
     raised = ba.raise_open_file_limit(before + 1)
     assert raised >= before
+
+
+def test_payment_labels_for_missing_payment_type(tmp_path):
+    rows = [
+        trip("green", T(2025, 3, 3, 9), 4, 4, 2.0, 10, 9.0, 0.0, 11.0, 0.0),
+        trip("hvfhv", T(2025, 3, 3, 9), 4, 4, 2.0, 10, 9.0, 0.0, 11.0, 0.0),
+    ]
+    rows[0]["payment_type"] = None
+    with duckdb.connect() as con:
+        con.sql(
+            "CREATE TABLE trips ("
+            + ", ".join(f"{n} {d}" for n, d in CANONICAL_SCHEMA)
+            + ", year INTEGER, month INTEGER)"
+        )
+        con.executemany(
+            f"INSERT INTO trips VALUES ({', '.join('?' for _ in COLUMNS)}, "
+            "2025, 3)",
+            [[row[c] for c in COLUMNS] for row in rows],
+        )
+        sql = ba.q_fare_tip_payment(ba.Context(out_dir=tmp_path))
+        labels = dict(
+            con.sql(
+                f"SELECT service_type, payment_label FROM ({sql})"
+            ).fetchall()
+        )
+    assert labels == {"green": "Not recorded", "hvfhv": "App (HVFHV)"}

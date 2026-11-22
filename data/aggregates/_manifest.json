@@ -1,10 +1,10 @@
 {
-  "built_at": "2026-11-20T18:22:31+00:00",
+  "built_at": "2026-11-20T23:17:58+00:00",
   "source_trips": 291315256,
   "cbd_zones": 38,
   "zones_sha256": "2d5d53424f98a596377623be26cfe3dbf0e01f618bdcbda9e91d72bb0560f81f",
   "quantile_method": "approx_quantile",
-  "folder_size_mb": 10.62,
+  "folder_size_mb": 10.63,
   "tables": {
     "cbd_daily": {
       "description": "service x date x CBD segment, all measures, fee period",
@@ -63,11 +63,11 @@
     "fare_tip_payment": {
       "description": "service x payment_type, all measures",
       "rows": 13,
-      "bytes": 7537,
-      "sha256": "b0db04aff6aa8504a61aa573a6ca0b90136fe4d1afca203be074890871189732",
+      "bytes": 7543,
+      "sha256": "5e27331eea84115b37c91e70a81fd87c07bde9ffb9afda3bcb134cee095fee28",
       "seconds": 3.3,
       "reconciled_trips": 291315256,
-      "built_at": "2026-11-20T18:21:55+00:00"
+      "built_at": "2026-11-20T23:17:58+00:00"
     },
     "histograms": {
       "description": "service x metric x fixed-width bin (last bin is overflow)",

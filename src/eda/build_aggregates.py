@@ -449,9 +449,10 @@ def q_fare_tip_payment(ctx: Context) -> str:
     )
     return f"""
         SELECT *,
-               CASE WHEN payment_type IS NULL THEN 'App (HVFHV)'
-                    ELSE CASE payment_type {labels}
-                         ELSE 'Other' END END AS payment_label
+               CASE WHEN payment_type IS NOT NULL
+                    THEN CASE payment_type {labels} ELSE 'Other' END
+                    WHEN service_type = 'hvfhv' THEN 'App (HVFHV)'
+                    ELSE 'Not recorded' END AS payment_label
         FROM ({inner})
         ORDER BY service_type, payment_type NULLS LAST
     """

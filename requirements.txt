@@ -39,3 +39,6 @@ matplotlib==3.11.2
 nbconvert==7.17.2
 pyogrio==0.13.0
 pyproj==3.8.0
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.7.0

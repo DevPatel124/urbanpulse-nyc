@@ -1,0 +1,9 @@
+model,label,split,fit_on,n,n_nonzero,MAE,RMSE,MAPE,WAPE
+persistence_1h,Persistence (previous hour),validation,none,385032,369690,25.1055,48.6124,33.0352,19.6441
+persistence_1h,Persistence (previous hour),test,none,384769,369098,25.2713,48.2701,31.112,19.0057
+seasonal_24h,Seasonal naive (same hour yesterday),validation,none,385032,369690,30.5821,71.3095,37.8436,23.9293
+seasonal_24h,Seasonal naive (same hour yesterday),test,none,384769,369098,32.7011,73.8096,39.1529,24.5934
+seasonal_168h,Seasonal naive (same hour last week),validation,none,385032,369690,19.6622,43.7127,25.9652,15.3849
+seasonal_168h,Seasonal naive (same hour last week),test,none,384769,369098,29.3069,68.4681,33.0135,22.0408
+ridge,"Ridge (raw target, alpha = 10000)",validation,train,385032,369690,16.3428,32.6515,28.4807,12.7876
+ridge,"Ridge (raw target, alpha = 10000)",test,train+validation,384769,369098,19.4142,39.0005,30.1636,14.6008

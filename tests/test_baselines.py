@@ -282,11 +282,16 @@ def test_check_store_requires_ridge_columns(tmp_path):
 def test_main(store, tmp_path, capsys):
     code = bl.main([
         "--features-dir", str(store), "--tables-dir", str(tmp_path / "t"),
+        "--predictions-dir", str(tmp_path / "p"),
     ])
     assert code == 0
     out = capsys.readouterr().out
     assert "Baseline metrics" in out
+    assert "Ridge test predictions" in out
     assert (tmp_path / "t" / bl.CSV_NAME).exists()
+    assert sorted(p.name for p in (tmp_path / "p").iterdir()) == [
+        "ridge_test.parquet", "ridge_validation.parquet",
+    ]
     code = bl.main(["--features-dir", str(tmp_path / "missing")])
     assert code == 1
     assert "[FAIL]" in capsys.readouterr().err
@@ -320,3 +325,29 @@ def test_log1p_stable_on_heavy_tailed_zones(tmp_path):
     assert mae["log1p"] < 1.5 * mae["raw"]
     for row in heavy["rows"]:
         assert np.isfinite(row["RMSE"])
+
+
+def test_run_without_predictions_dir_writes_nothing(result):
+    assert result["predictions"] == {}
+
+
+def test_ridge_predictions_reproduce_rows(store, tmp_path, result):
+    """Saved validation = train-only fit, test = refit; same scores."""
+    saved = bl.run(store, alphas=(0.1, 10.0), predictions_dir=tmp_path)
+    assert saved["rows"] == result["rows"]
+    rows = {r["split"]: r for r in saved["rows"] if r["model"] == "ridge"}
+    for split in ("validation", "test"):
+        frame = mt.load_split(split, features_dir=store)
+        pred = mt.load_predictions("ridge", split, tmp_path)
+        assert saved["predictions"][split] == mt.prediction_path(
+            "ridge", split, tmp_path
+        )
+        assert list(pred.columns) == mt.PREDICTION_COLUMNS
+        pd.testing.assert_frame_equal(
+            pred[["zone_id", "pickup_hour", mt.TARGET, mt.DST_FLAG]],
+            frame[["zone_id", "pickup_hour", mt.TARGET, mt.DST_FLAG]],
+        )
+        assert (pred[mt.PREDICTION] >= 0).all()
+        scores = mt.evaluate(pred, pred[mt.PREDICTION])
+        for key in ("n", *mt.METRIC_NAMES):
+            assert scores[key] == pytest.approx(rows[split][key])

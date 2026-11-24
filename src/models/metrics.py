@@ -18,11 +18,17 @@ Metrics, pooled over all zone-hours of a split:
     MAE, RMSE                 trips per zone-hour
     MAPE (%)                  only zone-hours with actual > 0
     WAPE (%)                  sum |error| / sum actual
+
+Per-zone-hour predictions (Week 5) are stored one file per model and
+split in data/predictions/<model>_<split>.parquet (git-ignored) with
+PREDICTION_COLUMNS, so evaluate.py and anomalies.py read every model the
+same way.
 """
 
 from __future__ import annotations
 
 import math
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -136,3 +142,68 @@ def evaluate(frame: pd.DataFrame, y_pred) -> dict:
     return compute_metrics(
         frame[TARGET].to_numpy(), y_pred, exclude=frame[DST_FLAG].to_numpy()
     )
+
+
+PREDICTIONS_DIR = REPO_ROOT / "data" / "predictions"
+PREDICTION = "prediction"
+PREDICTION_COLUMNS = ["zone_id", "pickup_hour", TARGET, DST_FLAG, PREDICTION]
+PREDICTION_SPLITS = ("validation", "test")
+
+
+def prediction_path(
+    model: str, split: str, predictions_dir: Path = PREDICTIONS_DIR
+) -> Path:
+    if split not in PREDICTION_SPLITS:
+        raise ValueError(f"predictions are kept for {PREDICTION_SPLITS}")
+    return Path(predictions_dir) / f"{model}_{split}.parquet"
+
+
+def save_predictions(
+    frame: pd.DataFrame,
+    y_pred,
+    model: str,
+    split: str,
+    predictions_dir: Path = PREDICTIONS_DIR,
+) -> Path:
+    """Write keys, actual, DST flag and prediction (atomic, zstd).
+
+    Rows keep the feature-store order (hour, then zone); DST rows are
+    kept and flagged so the file lines up 1:1 with the split.
+    """
+    pred = np.asarray(y_pred, dtype=np.float64)
+    if pred.shape != (len(frame),) or not np.isfinite(pred).all():
+        raise ValueError(f"{model} {split}: bad prediction array")
+    path = prediction_path(model, split, predictions_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f"{path.name}.tmp")
+    out = frame[PREDICTION_COLUMNS[:-1]].reset_index(drop=True)
+    out[PREDICTION] = pred
+    con = duckdb.connect()
+    try:
+        con.register("pred_df", out)
+        con.sql(
+            "COPY (SELECT CAST(zone_id AS INTEGER) AS zone_id, pickup_hour, "
+            f"CAST({TARGET} AS INTEGER) AS {TARGET}, {DST_FLAG}, "
+            f"CAST({PREDICTION} AS DOUBLE) AS {PREDICTION} FROM pred_df "
+            "ORDER BY pickup_hour, zone_id) "
+            f"TO {sql_literal(tmp)} (FORMAT parquet, COMPRESSION zstd)"
+        )
+    finally:
+        con.close()
+    os.replace(tmp, path)
+    return path
+
+
+def load_predictions(
+    model: str, split: str, predictions_dir: Path = PREDICTIONS_DIR
+) -> pd.DataFrame:
+    path = prediction_path(model, split, predictions_dir)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found; train {model} first")
+    con = duckdb.connect()
+    try:
+        return con.sql(
+            f"SELECT * FROM read_parquet({sql_literal(path)})"
+        ).df()
+    finally:
+        con.close()

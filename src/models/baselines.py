@@ -22,6 +22,11 @@ Outputs (committed):
     reports/tables/baseline_metrics.csv   long format, one row per
                                           model x split
     reports/tables/baseline_metrics.md    report table + Ridge tuning
+Outputs (local, git-ignored; Week 5):
+    data/predictions/ridge_{validation,test}.parquet
+        selected Ridge per zone-hour: validation from the train-only
+        fit, test from the train + validation refit. Naive forecasts are
+        not saved (they are the lag columns of the feature store).
 
 Run from the repo root after build_features:
     python -m src.models.baselines
@@ -57,10 +62,12 @@ from src.models.metrics import (
     FEATURES_DIR,
     MAPE_NOTE,
     METRIC_NAMES,
+    PREDICTIONS_DIR,
     SPLITS,
     TARGET,
     evaluate,
     load_split,
+    save_predictions,
     split_path,
 )
 from src.processing.clean import REPO_ROOT
@@ -185,19 +192,28 @@ def predict(model, frame: pd.DataFrame) -> np.ndarray:
     return np.clip(model.predict(design(frame)), 0.0, None)
 
 
+def _tune(train, validation, alphas):
+    """Grid search; also returns the selected config's validation
+    predictions (train-only fit), so saving them needs no extra fit."""
+    grid, preds = [], {}
+    for transform in TRANSFORMS:
+        for alpha in alphas:
+            model = fit_ridge([train], alpha, transform)
+            pred = predict(model, validation)
+            scores = evaluate(validation, pred)
+            grid.append({"transform": transform, "alpha": alpha, **scores})
+            preds[(transform, alpha)] = pred
+    best = min(grid, key=lambda g: (g["MAE"], g["transform"], g["alpha"]))
+    return best, grid, preds[(best["transform"], best["alpha"])]
+
+
 def tune_ridge(
     train: pd.DataFrame,
     validation: pd.DataFrame,
     alphas: tuple[float, ...] = ALPHAS,
 ) -> tuple[dict, list[dict]]:
     """Grid over transform x alpha, scored on validation only."""
-    grid = []
-    for transform in TRANSFORMS:
-        for alpha in alphas:
-            model = fit_ridge([train], alpha, transform)
-            scores = evaluate(validation, predict(model, validation))
-            grid.append({"transform": transform, "alpha": alpha, **scores})
-    best = min(grid, key=lambda g: (g["MAE"], g["transform"], g["alpha"]))
+    best, grid, _ = _tune(train, validation, alphas)
     return best, grid
 
 
@@ -217,8 +233,13 @@ def ridge_label(best: dict) -> str:
 def run(
     features_dir: Path = FEATURES_DIR,
     alphas: tuple[float, ...] = ALPHAS,
+    predictions_dir: Path | None = None,
 ) -> dict:
-    """Score every baseline under the protocol; return rows + tuning."""
+    """Score every baseline under the protocol; return rows + tuning.
+
+    With ``predictions_dir`` the selected Ridge's validation and test
+    predictions are also written there (save_predictions).
+    """
     started = time.perf_counter()
     check_store(features_dir)
     frames = {
@@ -231,7 +252,9 @@ def run(
             scores = evaluate(frame, frame[column].to_numpy(np.float64))
             rows.append(_row(model, label, split, "none", scores))
 
-    best, grid = tune_ridge(frames["train"], frames["validation"], alphas)
+    best, grid, val_pred = _tune(
+        frames["train"], frames["validation"], alphas
+    )
     label = ridge_label(best)
     rows.append(_row("ridge", label, "validation", "train", best))
     final = fit_ridge(
@@ -239,13 +262,21 @@ def run(
         best["alpha"],
         best["transform"],
     )
-    test_scores = evaluate(frames["test"], predict(final, frames["test"]))
+    test_pred = predict(final, frames["test"])
+    test_scores = evaluate(frames["test"], test_pred)
     rows.append(_row("ridge", label, "test", "train+validation",
                      test_scores))
+    saved = {}
+    if predictions_dir is not None:
+        for split, pred in (("validation", val_pred), ("test", test_pred)):
+            saved[split] = save_predictions(
+                frames[split], pred, "ridge", split, predictions_dir
+            )
     return {
         "rows": rows,
         "tuning": grid,
         "best": {"transform": best["transform"], "alpha": best["alpha"]},
+        "predictions": saved,
         "seconds": round(time.perf_counter() - started, 1),
     }
 
@@ -334,19 +365,27 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--features-dir", type=Path, default=FEATURES_DIR)
     parser.add_argument("--tables-dir", type=Path, default=TABLES_DIR)
+    parser.add_argument(
+        "--predictions-dir", type=Path, default=PREDICTIONS_DIR
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        result = run(args.features_dir.resolve())
+        result = run(
+            args.features_dir.resolve(),
+            predictions_dir=args.predictions_dir.resolve(),
+        )
     except BaselineError as exc:
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 1
     paths = write_tables(result, args.tables_dir.resolve())
     print(to_markdown(result))
     print(f"Wrote {paths['csv']} and {paths['md']} in {result['seconds']} s")
+    for split, path in result["predictions"].items():
+        print(f"Ridge {split} predictions: {path}")
     return 0
 
 

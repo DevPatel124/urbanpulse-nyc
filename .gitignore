@@ -49,3 +49,5 @@ models/*
 !data/aggregates/*.parquet
 !data/aggregates/*.geojson
 !data/aggregates/*.json
+models/demand_lightgbm.txt
+models/demand_xgboost.json

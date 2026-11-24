@@ -1,0 +1,13 @@
+library,objective,profile,n_trees,stopped_early,seconds,MAE,RMSE,MAPE,WAPE,selected
+lightgbm,l2,shallow,1496,True,30.4,12.4067,25.2247,18.199,9.7077,False
+lightgbm,l2,deep,596,True,39.0,12.5235,25.4202,18.5136,9.7991,False
+lightgbm,l2,regularized,1497,True,65.7,12.4658,25.2468,18.3921,9.754,False
+lightgbm,poisson,shallow,1500,False,40.7,12.3409,25.1822,17.4058,9.6563,False
+lightgbm,poisson,deep,1315,True,91.5,12.2488,25.1599,17.2897,9.5842,True
+lightgbm,poisson,regularized,1500,False,76.3,12.3185,25.0678,17.4998,9.6388,False
+xgboost,l2,shallow,1500,False,35.9,12.4485,25.6824,18.2397,9.7405,False
+xgboost,l2,deep,1282,True,48.2,12.5562,26.2145,18.1333,9.8247,False
+xgboost,l2,regularized,1497,False,64.8,12.4444,25.7399,18.1646,9.7372,False
+xgboost,poisson,shallow,1500,False,45.7,12.4861,25.6518,17.5429,9.7699,False
+xgboost,poisson,deep,1499,False,74.4,12.3177,25.5326,17.2737,9.6381,False
+xgboost,poisson,regularized,1500,False,90.4,12.3058,25.7172,17.1906,9.6288,True

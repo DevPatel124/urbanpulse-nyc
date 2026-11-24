@@ -51,3 +51,4 @@ models/*
 !data/aggregates/*.json
 models/demand_lightgbm.txt
 models/demand_xgboost.json
+!models/_manifest.json

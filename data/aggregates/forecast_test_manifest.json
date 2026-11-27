@@ -1,0 +1,44 @@
+{
+  "name": "forecast_test",
+  "description": "Test-period (Nov-Dec 2025) actual vs 1-hour-ahead forecast pickups per taxi zone and hour, overall demand winner",
+  "built_at": "2026-11-24T09:46:38+00:00",
+  "path": "data/aggregates/forecast_test.parquet",
+  "rows": 385032,
+  "zones": 263,
+  "first_hour": "2025-11-01 00:00:00",
+  "last_hour": "2025-12-31 23:00:00",
+  "sort": [
+    "zone_id",
+    "pickup_hour"
+  ],
+  "columns": {
+    "zone_id": "SMALLINT",
+    "pickup_hour": "TIMESTAMP",
+    "actual": "INTEGER",
+    "predicted": "FLOAT",
+    "is_dst_transition": "BOOLEAN"
+  },
+  "column_notes": {
+    "actual": "total_trips: Yellow + Green + HVFHV pickups",
+    "predicted": "clipped at 0, rounded to 2 decimals (metrics use full precision)",
+    "is_dst_transition": "2025-11-02 01:00 holds two clock hours; excluded from metrics"
+  },
+  "model": "lightgbm",
+  "label": "LightGBM (Poisson, deep profile, 1,315 trees)",
+  "selected_by": "lowest validation MAE among LightGBM, XGBoost and Ridge",
+  "fit_on": "train+validation",
+  "test_metrics": {
+    "n": 384769,
+    "n_nonzero": 369098,
+    "MAE": 13.84033069108227,
+    "RMSE": 28.499818060564255,
+    "MAPE": 17.57368014182499,
+    "WAPE": 10.408839939924945
+  },
+  "mape_note": "MAPE is computed only on zone-hours with actual > 0 (zero-demand hours have no defined percentage error); WAPE = sum|error| / sum actual covers all zone-hours. DST transition hours (2025-03-09 02:00, 2025-11-02 01:00) are excluded from all metrics.",
+  "source_predictions": "data/predictions/lightgbm_test.parquet",
+  "source_sha256": "a4f9e9c8abfb01ce86911ae7ea62d0c586c0ab356d126d9e932dd9d26d5bb50b",
+  "bytes": 1672777,
+  "sha256": "569d52fec4794cb6f329ee6bbfbc3849bbd14a5727f0a5feb211a68e63eab550",
+  "aggregates_folder_mb": 12.22
+}

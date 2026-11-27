@@ -1,0 +1,25 @@
+model,label,dimension,group,n,actual_sum,share_of_actual,abs_err_sum,MAE,WAPE
+seasonal_168h,Seasonal naive (same hour last week),borough,Manhattan,100947,22753113.0,0.4447,5292799.0,52.4315,23.2619
+ridge,"Ridge (raw target, alpha = 10000)",borough,Manhattan,100947,22753113.0,0.4447,3226456.2891462743,31.9619,14.1803
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,Manhattan,100947,22753113.0,0.4447,2136318.5426969207,21.1628,9.3891
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,Manhattan,100947,22753113.0,0.4447,2159705.975637416,21.3945,9.4919
+seasonal_168h,Seasonal naive (same hour last week),borough,Brooklyn,89243,12011856.0,0.2348,2559760.0,28.683,21.3103
+ridge,"Ridge (raw target, alpha = 10000)",borough,Brooklyn,89243,12011856.0,0.2348,1708828.2165765024,19.148,14.2262
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,Brooklyn,89243,12011856.0,0.2348,1250668.6714710589,14.0142,10.412
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,Brooklyn,89243,12011856.0,0.2348,1255325.699864313,14.0664,10.4507
+seasonal_168h,Seasonal naive (same hour last week),borough,Queens,100947,10035968.0,0.1962,2200373.0,21.7973,21.9249
+ridge,"Ridge (raw target, alpha = 10000)",borough,Queens,100947,10035968.0,0.1962,1569107.437146322,15.5439,15.6348
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,Queens,100947,10035968.0,0.1962,1205682.0518768067,11.9437,12.0136
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,Queens,100947,10035968.0,0.1962,1214728.7196353488,12.0333,12.1038
+seasonal_168h,Seasonal naive (same hour last week),borough,Bronx,62909,5670871.0,0.1108,1047542.0,16.6517,18.4723
+ridge,"Ridge (raw target, alpha = 10000)",borough,Bronx,62909,5670871.0,0.1108,792703.8618953351,12.6008,13.9785
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,Bronx,62909,5670871.0,0.1108,613983.8919286992,9.7599,10.827
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,Bronx,62909,5670871.0,0.1108,619002.517206135,9.8396,10.9155
+seasonal_168h,Seasonal naive (same hour last week),borough,Staten Island,29260,688536.0,0.0135,174572.0,5.9662,25.3541
+ridge,"Ridge (raw target, alpha = 10000)",borough,Staten Island,29260,688536.0,0.0135,169374.04641043366,5.7886,24.5992
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,Staten Island,29260,688536.0,0.0135,117579.39267969297,4.0184,17.0767
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,Staten Island,29260,688536.0,0.0135,117133.89505978255,4.0032,17.012
+seasonal_168h,Seasonal naive (same hour last week),borough,EWR,1463,1267.0,0.0,1358.0,0.9282,107.1823
+ridge,"Ridge (raw target, alpha = 10000)",borough,EWR,1463,1267.0,0.0,3523.51791964962,2.4084,278.0993
+lightgbm,"LightGBM (Poisson, deep profile, 1,315 trees)",borough,EWR,1463,1267.0,0.0,1097.6490238556285,0.7503,86.6337
+xgboost,"XGBoost (Poisson, regularized profile, 1,500 trees)",borough,EWR,1463,1267.0,0.0,1098.414558429271,0.7508,86.6941

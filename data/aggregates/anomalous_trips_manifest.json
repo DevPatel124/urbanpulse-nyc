@@ -1,0 +1,67 @@
+{
+  "name": "anomalous_trips",
+  "description": "Validated trips flagged by Isolation Forest and/or per-feature robust z-score, from a deterministic sample of 150000 trips per service",
+  "built_at": "2026-11-24T10:06:13+00:00",
+  "path": "data/aggregates/anomalous_trips.parquet",
+  "rows": 27303,
+  "rows_by_method": {
+    "robust_z": 22876,
+    "both": 3599,
+    "isolation_forest": 828
+  },
+  "columns": {
+    "service_type": "VARCHAR",
+    "method": "VARCHAR",
+    "pickup_datetime": "TIMESTAMP",
+    "pickup_zone_id": "SMALLINT",
+    "dropoff_zone_id": "SMALLINT",
+    "duration_min": "FLOAT",
+    "distance_mi": "FLOAT",
+    "speed_mph": "FLOAT",
+    "fare_usd": "FLOAT",
+    "fare_per_mile": "FLOAT",
+    "if_score": "FLOAT",
+    "if_flag": "BOOLEAN",
+    "z_max": "FLOAT",
+    "z_feature": "VARCHAR",
+    "z_direction": "VARCHAR",
+    "z_flag": "BOOLEAN"
+  },
+  "sample": {
+    "size_per_service": 150000,
+    "validated_trips": {
+      "green": 576168,
+      "hvfhv": 243536631,
+      "yellow": 47202457
+    },
+    "hash_key": "service_type, provider_id, pickup_datetime, dropoff_datetime, pickup_zone_id, dropoff_zone_id, trip_distance, fare_amount",
+    "prefilter_buckets": {
+      "yellow": 9534,
+      "green": 781023,
+      "hvfhv": 1848
+    },
+    "hash_buckets": 1000000,
+    "duckdb_version": "2.0.0"
+  },
+  "features": {
+    "duration_min": "trip_duration_minutes",
+    "distance_mi": "trip_distance",
+    "speed_mph": "distance / (duration / 60)",
+    "fare_per_mile": "fare / max(distance, 0.1); NULL for Flex Fare offset rows (no fare)",
+    "scale": "log1p for both methods"
+  },
+  "isolation_forest": {
+    "n_estimators": 200,
+    "contamination": 0.01,
+    "random_state": 627,
+    "fit": "per service on its sample, rows with all four features",
+    "if_score": "negated score_samples (higher = more anomalous)"
+  },
+  "robust_z": {
+    "rule": "|0.6745 * (log1p(x) - median) / MAD| >= 3.5 on any feature",
+    "z_feature": "feature with the largest |z|"
+  },
+  "bytes": 620471,
+  "sha256": "3ba796748750d53b38332437ee839255350f99f69e0e66e162c7524a75b500cd",
+  "aggregates_folder_mb": 12.94
+}

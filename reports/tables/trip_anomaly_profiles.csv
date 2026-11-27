@@ -1,0 +1,13 @@
+service_type,group,n,median_duration_min,median_distance_mi,median_speed_mph,median_fare_per_mile,median_fare_usd
+yellow,all sampled,150000,13.65,1.86,9.3291,7.3148,14.51
+yellow,isolation_forest,1428,0.2,0.0,0.0,400.0,40.805
+yellow,robust_z,8515,15.0333,0.01,0.028,58.0,18.12
+yellow,both,1428,0.2,0.0,0.0,400.0,40.805
+green,all sampled,150000,12.5833,2.0,10.0444,6.8362,13.5
+green,isolation_forest,1499,0.5833,0.0,0.0,405.0,42.9
+green,robust_z,16400,17.9167,1.39,7.4485,13.6887,7.0
+green,both,1499,0.5833,0.0,0.0,405.0,42.9
+hvfhv,all sampled,150000,16.1,2.984,11.4674,6.4065,19.57
+hvfhv,isolation_forest,1500,25.725,1.183,8.239,23.9986,42.73
+hvfhv,robust_z,1560,9.6083,0.89,6.5523,35.802,26.895
+hvfhv,both,672,9.9,0.481,4.0541,38.963,22.485

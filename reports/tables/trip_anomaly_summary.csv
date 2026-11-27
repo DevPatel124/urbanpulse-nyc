@@ -1,0 +1,4 @@
+service_type,sampled,if_eligible,no_fare,if_flagged,z_flagged,both,either,if_rate_pct,z_rate_pct,jaccard,if_also_z_pct,z_also_if_pct,z_duration_min_high,z_duration_min_low,z_distance_mi_high,z_distance_mi_low,z_speed_mph_high,z_speed_mph_low,z_fare_per_mile_high,z_fare_per_mile_low
+yellow,150000,143456,6544,1428,8515,1428,8515,0.9954,5.6767,0.1677,100.0,16.7704,13,44,1023,0,74,1382,4880,1099
+green,150000,150000,0,1499,16400,1499,16400,0.9993,10.9333,0.0914,100.0,9.1402,95,26,1286,0,533,989,7282,6189
+hvfhv,150000,150000,0,1500,1560,672,2388,1.0,1.04,0.2814,44.8,43.0769,1,0,116,0,5,42,1134,262

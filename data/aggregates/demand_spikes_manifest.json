@@ -1,0 +1,37 @@
+{
+  "name": "demand_spikes",
+  "description": "Test-period (Nov-Dec 2025) zone-hours flagged as demand spikes: actual pickups far above the overall demand winner's 1-hour-ahead forecast",
+  "built_at": "2026-11-24T10:06:13+00:00",
+  "path": "data/aggregates/demand_spikes.parquet",
+  "rows": 8415,
+  "columns": {
+    "zone_id": "SMALLINT",
+    "pickup_hour": "TIMESTAMP",
+    "actual": "INTEGER",
+    "predicted": "FLOAT",
+    "residual": "FLOAT",
+    "z": "FLOAT",
+    "event_id": "INTEGER"
+  },
+  "rule": {
+    "residual": "actual - predicted",
+    "z": "0.6745 * (residual - zone median) / max(zone MAD, 1.0)",
+    "flag": "z >= 3.5 and actual > predicted",
+    "scale_from": "validation residuals (Sep-Oct 2025) per zone",
+    "scored_on": "test zone-hours, DST transition hour excluded",
+    "event": "consecutive flagged hours of one zone; event_id ranks events by excess trips (1 = largest)"
+  },
+  "forecast_model": "lightgbm",
+  "scored_zone_hours": 384769,
+  "flagged_zone_hours": 8415,
+  "flag_rate_pct": 2.187,
+  "events": 6250,
+  "zones_with_mad_floor": 14,
+  "source_sha256": {
+    "validation": "a8eb51e2455bbd34c54809246e3fec0bb01fa71ef1bdb36d324ce89276332b0c",
+    "test": "a4f9e9c8abfb01ce86911ae7ea62d0c586c0ab356d126d9e932dd9d26d5bb50b"
+  },
+  "bytes": 135778,
+  "sha256": "b56a96e0d3a70bdcbdb25959a3df8037e4c744d53f0f83e240fd3b9230c3abd3",
+  "aggregates_folder_mb": 12.94
+}

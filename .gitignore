@@ -52,3 +52,4 @@ models/*
 models/demand_lightgbm.txt
 models/demand_xgboost.json
 !models/_manifest.json
+!models/trip_duration_lightgbm.txt

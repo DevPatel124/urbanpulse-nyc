@@ -975,6 +975,226 @@
       ],
       "seconds": 460.0,
       "trained_at": "2026-11-24T07:43:48+00:00"
+    },
+    "trip_duration_lightgbm": {
+      "task": "trip_duration",
+      "library": "lightgbm",
+      "library_version": "4.7.0",
+      "path": "models/trip_duration_lightgbm.txt",
+      "format": "lightgbm_text",
+      "bytes": 5978550,
+      "sha256": "f20d48a62ba418583741436cefea48fa6312d084e60ec1b3ddafb5ed7d03326f",
+      "commit": true,
+      "label": "LightGBM (L2, regularized profile, 386 trees)",
+      "target": "trip_duration_minutes",
+      "features": [
+        "pickup_zone_id",
+        "dropoff_zone_id",
+        "pickup_borough",
+        "dropoff_borough",
+        "pickup_cbd",
+        "dropoff_cbd",
+        "same_zone",
+        "centroid_distance_mi",
+        "hour",
+        "day_of_week",
+        "is_holiday",
+        "service"
+      ],
+      "categorical_features": [
+        "pickup_zone_id",
+        "dropoff_zone_id",
+        "pickup_borough",
+        "dropoff_borough",
+        "hour",
+        "day_of_week",
+        "service"
+      ],
+      "encodings": {
+        "service": {
+          "green": 0,
+          "hvfhv": 1,
+          "yellow": 2
+        },
+        "borough": {
+          "Bronx": 0,
+          "Brooklyn": 1,
+          "EWR": 2,
+          "Manhattan": 3,
+          "N/A": 4,
+          "Queens": 5,
+          "Staten Island": 6,
+          "Unknown": 7
+        },
+        "day_of_week": "0 = Monday .. 6 = Sunday",
+        "centroid_distance_mi": "Haversine between polygon centroids (EPSG:2263 centroid -> WGS84); NaN for zones without a polygon"
+      },
+      "objective": "l2",
+      "profile": "regularized",
+      "params": {
+        "metric": "l1",
+        "seed": 627,
+        "deterministic": true,
+        "force_row_wise": true,
+        "verbosity": -1,
+        "objective": "regression",
+        "num_leaves": 127,
+        "learning_rate": 0.05,
+        "min_data_in_leaf": 500,
+        "lambda_l2": 10.0,
+        "feature_fraction": 0.8,
+        "bagging_fraction": 0.8,
+        "bagging_freq": 1
+      },
+      "best_iteration": 386,
+      "max_rounds": 1500,
+      "early_stopping_rounds": 50,
+      "early_stopping_metric": "validation MAE",
+      "sample": {
+        "size": 500000,
+        "window_trips": 286464758,
+        "hash_key": "service_type, provider_id, pickup_datetime, dropoff_datetime, pickup_zone_id, dropoff_zone_id, trip_distance, fare_amount",
+        "prefilter_buckets": 5237,
+        "hash_buckets": 1000000,
+        "rows_by_split": {
+          "train": 324928,
+          "validation": 85907,
+          "test": 89165
+        }
+      },
+      "inputs_sha256": {
+        "zones": "2d5d53424f98a596377623be26cfe3dbf0e01f618bdcbda9e91d72bb0560f81f",
+        "geojson": "1b211f3e458805bbff0bfbd3c337c935da8fbfb5fef80d82b302790c2ec473df"
+      },
+      "metrics": {
+        "lightgbm": {
+          "validation": {
+            "fit_on": "train",
+            "n": 85907,
+            "n_nonzero": 85907,
+            "MAE": 4.710779990463701,
+            "RMSE": 7.664365067208325,
+            "MAPE": 33.74122227296333,
+            "WAPE": 22.989981236784004
+          },
+          "test": {
+            "fit_on": "train+validation",
+            "n": 89165,
+            "n_nonzero": 89165,
+            "MAE": 4.664664817100328,
+            "RMSE": 7.547968786399826,
+            "MAPE": 35.46363560477122,
+            "WAPE": 23.484371060533032
+          }
+        },
+        "od_median": {
+          "validation": {
+            "fit_on": "train",
+            "n": 85907,
+            "n_nonzero": 85907,
+            "MAE": 6.179730988161617,
+            "RMSE": 10.433963717674775,
+            "MAPE": 37.176637526170154,
+            "WAPE": 30.158890832051686
+          },
+          "test": {
+            "fit_on": "train+validation",
+            "n": 89165,
+            "n_nonzero": 89165,
+            "MAE": 5.949659993644741,
+            "RMSE": 10.005054211868412,
+            "MAPE": 37.2587194485145,
+            "WAPE": 29.953711242562036
+          }
+        }
+      },
+      "search": [
+        {
+          "objective": "l2",
+          "profile": "shallow",
+          "n_trees": 348,
+          "stopped_early": true,
+          "seconds": 4.4,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.715897727808908,
+          "RMSE": 7.658719893170742,
+          "MAPE": 33.64445700321066,
+          "WAPE": 23.014957288686084,
+          "selected": false
+        },
+        {
+          "objective": "l2",
+          "profile": "deep",
+          "n_trees": 109,
+          "stopped_early": true,
+          "seconds": 6.3,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.736839852855566,
+          "RMSE": 7.69908811626543,
+          "MAPE": 33.8019436869325,
+          "WAPE": 23.117160971060493,
+          "selected": false
+        },
+        {
+          "objective": "l2",
+          "profile": "regularized",
+          "n_trees": 386,
+          "stopped_early": true,
+          "seconds": 9.5,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.710779990463701,
+          "RMSE": 7.664365067208325,
+          "MAPE": 33.74122227296333,
+          "WAPE": 22.989981236784004,
+          "selected": true
+        },
+        {
+          "objective": "l1",
+          "profile": "shallow",
+          "n_trees": 921,
+          "stopped_early": true,
+          "seconds": 13.0,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.820767031481661,
+          "RMSE": 8.060981963652903,
+          "MAPE": 30.717497912507447,
+          "WAPE": 23.526750097654407,
+          "selected": false
+        },
+        {
+          "objective": "l1",
+          "profile": "deep",
+          "n_trees": 389,
+          "stopped_early": true,
+          "seconds": 18.1,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.810927712716199,
+          "RMSE": 8.01694273920479,
+          "MAPE": 30.68186717058869,
+          "WAPE": 23.478731350385672,
+          "selected": false
+        },
+        {
+          "objective": "l1",
+          "profile": "regularized",
+          "n_trees": 1395,
+          "stopped_early": true,
+          "seconds": 32.8,
+          "n": 85907,
+          "n_nonzero": 85907,
+          "MAE": 4.780624622737803,
+          "RMSE": 7.980994302382144,
+          "MAPE": 30.583490073728477,
+          "WAPE": 23.330843427062952,
+          "selected": false
+        }
+      ],
+      "trained_at": "2026-11-27T21:40:51+00:00"
     }
   },
   "demand_winner": {
@@ -991,5 +1211,5 @@
       "test": "data/predictions/lightgbm_test.parquet"
     }
   },
-  "updated_at": "2026-11-24T07:43:48+00:00"
+  "updated_at": "2026-11-27T21:40:51+00:00"
 }

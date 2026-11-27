@@ -1,0 +1,5 @@
+model,label,split,fit_on,n,n_nonzero,MAE,RMSE,MAPE,WAPE
+od_median,OD-median baseline (global median fallback),validation,train,85907,85907,6.1797,10.434,37.1766,30.1589
+od_median,OD-median baseline (global median fallback),test,train+validation,89165,89165,5.9497,10.0051,37.2587,29.9537
+lightgbm,"LightGBM (L2, regularized profile, 386 trees)",validation,train,85907,85907,4.7108,7.6644,33.7412,22.99
+lightgbm,"LightGBM (L2, regularized profile, 386 trees)",test,train+validation,89165,89165,4.6647,7.548,35.4636,23.4844

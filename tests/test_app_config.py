@@ -30,6 +30,7 @@ MIRRORED = (
     "WEEKDAYS",
     "MONTHS",
     "CBD_FEE_START",
+    "MIN_TRIPS_FOR_MEAN",
 )
 
 # Heavy or pipeline-only packages the deployed app must never import, plus

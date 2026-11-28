@@ -75,8 +75,156 @@ and give the inspection and install commands before writing any code.
   pages render with no exceptions; a missing `_manifest.json` shows a
   sidebar warning; a missing `forecast_test.parquet` shows `st.error` with
   `python -m src.models.evaluate` and no traceback.
-- Repository (real data): the two committed-input tests run as well
-  (all 17 sources valid; 385,032 / 8,415 / 27,303 rows; 263 polygons;
-  daily trips and data-quality kept rows both equal 291,315,256; test n
-  384,769). Full suite and flake8 results are recorded in the Step 2
-  entry.
+- Repository (real data, 2026-11-28): 65 app tests passed, including the
+  two committed-input tests (all 17 sources valid; 385,032 / 8,415 /
+  27,303 rows; 263 polygons; daily trips and data-quality kept rows both
+  equal 291,315,256; test n 384,769). Full suite 404 passed, flake8 clean.
+  The running app showed the five pages and the sidebar summary (study
+  window 1 Jan to 31 Dec 2025, 291,315,256 validated trips).
+
+## Step 2: Overview KPIs, Time Trends and Demand Map (2026-11-28)
+
+**Goal.** Build the first three pages with bounded filters, plus unit
+tests for the pure helpers behind them; prepare the repository for
+Streamlit Community Cloud so the app can be deployed early.
+
+**Prompt summary.** "Start the next step", plus a question: can the app
+be hosted live, with a link and QR code for the presentation, via
+GitHub?
+
+**AI output.**
+- `app/helpers.py`: pure functions for the three pages: number
+  formatting; per-service KPIs recomputed from additive sums
+  (`service_summary`); the test-split model table and Isolation Forest
+  counts; the daily series with a centred 7-day mean; the weekday x hour
+  grid (per weekday occurrence, as in Figure 3.3); CBD monthly speed with
+  small cells masked; zone labels, trips per day by zone, a log colour
+  scale on the report's blue ramp, a Pydeck-ready GeoJSON with native
+  Python properties, a legend, and the zone hourly profile per calendar
+  day type.
+- `app/views/overview.py`: KPI cards (validated trips, share of records
+  kept, CBD fees, LightGBM test WAPE vs Ridge), the trips-by-service table,
+  per-service data quality, the test-period model table with the selected
+  model flagged, and the anomaly headline (spike rate, events, Isolation
+  Forest contamination).
+- `app/views/time_trends.py`: service selector; daily trips with a 7-day
+  mean, a date-range slider, holiday names on hover and the CBD fee start
+  line; weekday x hour heatmap; monthly speed by CBD segment, titled and
+  captioned as descriptive.
+- `app/views/demand_map.py`: direction and service selectors and a
+  searchable zone select box (defaulting to the busiest zone); Pydeck
+  `GeoJsonLayer` choropleth on the token-free Carto Positron basemap with
+  tooltips, a selected-zone outline and a colour legend; zone panel with
+  trips per day, trip means and the weekday vs weekend/holiday hourly
+  profile.
+- `tests/test_app_helpers.py` (24 synthetic tests plus 2 on the committed
+  inputs, checking the Week 3 figures: HVFHV 5.02 mi and $26.91, Yellow
+  $20.17, HVFHV CBD fees $124,140,998).
+- Deployment preparation: `app/requirements.txt` (six pinned packages;
+  Community Cloud reads the requirements file next to the entrypoint
+  before the root one) and `.streamlit/config.toml` (headless, no usage
+  statistics, light theme with the report's primary blue).
+
+**Accepted / changed / rejected and why.**
+- Changed: the brief's headline "trip anomalies flagged at 1.00% per
+  service" holds for the trips Isolation Forest scored, not for the full
+  sample: Yellow is 1,428 of 150,000 (0.95%), because Flex Fare offset
+  trips have no fare and are not scored, and that eligible count is not in
+  any app input. The Overview therefore shows the contamination setting
+  (1%) from the trips manifest, with the per-service flagged counts in the
+  help text. The loader now checks those nested manifest keys.
+- Changed after the AI reviewed screenshots of the running app (headless
+  browser, synthetic data): the zone panel's three mean metrics were
+  truncated in the narrow column and became one line of text; the service
+  selector was widened to stop wrapping; trips per day are rounded; a
+  long KPI label was shortened.
+- Changed: `fmt_value` prints "n/a" for a missing mean instead of "$nan".
+- Accepted `st.radio` for all single-choice filters (never empty) rather
+  than segmented controls, which can be deselected. The rolling mean is
+  computed on the full year before the date filter, so window edges stay
+  correct.
+- Accepted `MIN_TRIPS_FOR_MEAN = 1000`, mirrored from `figures.py`, to
+  hide noisy segment-months (for example Green trips inside the CBD).
+- Accepted deploying early (after this step) rather than in Week 7: the
+  app URL is fixed at first deploy, every push redeploys, and
+  Cloud-specific problems surface before the deadline.
+- Rejected optional extras (an OD flow map, top-zone tables, map-click
+  selection): outside the locked page scope.
+
+**Verification.**
+- AI sandbox: 89 tests passed (4 real-data tests skipped), flake8 clean.
+  AppTest on a full-year synthetic dataset with the real schema: every
+  page and filter combination ran without exceptions (each service; a
+  one-day and a Feb-Apr date range; drop-offs; a zone with no trips shows
+  `st.info`; a zone with a missing fare shows "n/a"). First render about
+  1 s per page.
+- Repository (real data, 2026-11-28): 93 app tests passed; full suite
+  432 passed; flake8 clean; `git check-ignore` confirmed both deployment
+  files are tracked. In the running app the Demand Map drew all zones on
+  the Carto basemap, with tooltips and the LaGuardia Airport panel
+  (13,484.4 HVFHV pickups per day; 11.67 mi, 34.5 min, $59.63 average).
+  Review note: most HVFHV zones fell in the darkest colours, because one
+  zone with 0.04 pickups per day stretched the log scale (fixed in Step 3).
+
+## Step 3: Forecast Explorer and Anomaly Monitor (2026-11-28)
+
+**Goal.** Build the last two pages with bounded filters and helper tests;
+improve the map's colour contrast; give the deployment steps.
+
+**Prompt summary.** Step 2 results and a Demand Map screenshot, the
+developer's GitHub account, and a request to continue with deployment
+and Step 3.
+
+**AI output.**
+- Helpers: `forecast_window`, `selection_metrics` (MAE and WAPE with
+  the DST hour excluded, as in Week 5), `event_holiday`, `spike_events`
+  (rebuilds the event table from `demand_spikes.parquet`: zone, start,
+  last hour, hours, actual, forecast, excess trips, peak z and hour,
+  holiday), `filter_events`, `spikes_per_day`, `filter_trips`,
+  `z_breakdown`, `profile_table`; `log_colors` gained a percentile floor.
+- `app/views/forecast_explorer.py`: searchable zone selector (default:
+  busiest zone), date window inside Nov-Dec 2025 (default: the Figure 4.4
+  week, 8-14 Dec), selection MAE, WAPE, hours and pickups, actual vs
+  LightGBM line chart with the DST hour marked, and the city-level test
+  metrics from the manifest.
+- `app/views/anomaly_monitor.py`: two tabs, each with a short method note.
+  Demand spikes: headline counts, a date range, flagged zone-hours per day
+  (federal holidays in orange) and the events table with zone names and
+  holidays. Anomalous trips: service and method filters, counts, the
+  robust-z trigger breakdown by feature and direction, and the median
+  profile table against all sampled trips, with the Week 5 record-quality
+  caveat.
+- 14 new helper tests plus 2 on the committed inputs: the exported
+  forecasts reproduce the manifest's test MAE and WAPE (within 0.01), and
+  the rebuilt events table matches all 6,250 rows of
+  `reports/tables/demand_spike_events.csv` (zones, times, counts, excess
+  trips, peak z, holidays).
+
+**Accepted / changed / rejected and why.**
+- Changed (map contrast): the colour scale starts at the 5th percentile of
+  zones with trips instead of the minimum; the few near-empty zones get
+  the lightest colour and the legend shows "<= value".
+- Accepted rebuilding the events table in the app instead of reading
+  `demand_spike_events.csv`, which keeps the app inside its committed
+  inputs. The holiday rule (start or end date is a federal holiday) came
+  from the Step 1 crosstab, and the real-data test pins the match.
+- Accepted method labels that keep the two meanings apart: the trip
+  filter uses the exclusive `method` column ("Isolation Forest only",
+  "Robust z only", "Both methods"); the profile table uses the inclusive
+  report groups ("all its flags") and says it ignores the filter.
+- Accepted a multiselect for methods, the only filter that can be
+  emptied; an empty selection shows `st.info`.
+- Changed after screenshot review: the events table sizes to its content
+  when short, missing holidays are blank instead of "None", the spike
+  chart's date axis shows dates only, and the trip-tab service selector
+  was widened.
+- Rejected a per-trip records table and a spike map: outside the page
+  scope (the brief asks for a flagged zone-hours chart or map).
+
+**Verification.**
+- AI sandbox: 103 tests passed (6 real-data tests skipped), flake8 clean.
+  AppTest on full-year synthetic inputs: 11 page states ran without
+  exceptions, including a window containing the DST hour (71 of 72 hours
+  scored), a date range with no spikes and an empty method selection
+  (both show `st.info`), and a service with no trips for the chosen method.
+- Repository (real data): results are recorded in the Step 4 entry.

@@ -158,7 +158,8 @@ def root(tmp_path):
         "built_at": "2026-11-20T23:17:58+00:00", "source_trips": 220,
     })
     _json(tmp_path, f"{AGG}/forecast_test_manifest.json", {
-        "label": "LightGBM", "selected_by": "lowest validation MAE",
+        "model": "lightgbm", "label": "LightGBM",
+        "selected_by": "lowest validation MAE",
         "fit_on": "train+validation", "first_hour": "2025-11-01 00:00:00",
         "last_hour": "2025-12-31 23:00:00", "mape_note": "MAPE note",
         "test_metrics": {"n": 2, "n_nonzero": 1, "MAE": 2.25,
@@ -411,3 +412,12 @@ def test_committed_inputs_match_week5_counts():
     assert int(by_service["rows_kept"].sum()) == manifest["source_trips"]
     metrics = data.load_manifest("forecast_manifest")["test_metrics"]
     assert metrics["n"] == 384_769
+
+
+def test_trips_manifest_missing_contamination(root):
+    path = root / data.SOURCES["trips_manifest"].relpath
+    obj = json.loads(path.read_text())
+    del obj["isolation_forest"]["contamination"]
+    path.write_text(json.dumps(obj))
+    with pytest.raises(data.DataFileError, match="contamination"):
+        data.load_manifest("trips_manifest", root)

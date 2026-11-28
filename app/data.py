@@ -194,6 +194,7 @@ SOURCES: dict[str, Source] = {
         f"{AGG}/forecast_test_manifest.json",
         EVALUATE,
         (
+            "model",
             "label",
             "selected_by",
             "fit_on",
@@ -432,6 +433,18 @@ def load_manifest(name: str, root: Path = REPO_ROOT) -> dict:
     if not name.endswith("manifest"):
         raise ValueError(f"{name} is not a manifest source")
     obj = read_json(name, root)
+    if name == "trips_manifest":
+        ok = isinstance(obj["isolation_forest"], dict) and isinstance(
+            obj["sample"], dict
+        )
+        if not ok or "contamination" not in obj["isolation_forest"] or (
+            "size_per_service" not in obj["sample"]
+        ):
+            raise _fail(
+                name,
+                "lacks isolation_forest.contamination or "
+                "sample.size_per_service",
+            )
     if name == "forecast_manifest":
         metrics = obj.get("test_metrics")
         if not isinstance(metrics, dict) or any(

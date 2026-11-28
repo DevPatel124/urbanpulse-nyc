@@ -87,6 +87,8 @@ MONTHS = (
     "Dec",
 )
 CBD_FEE_START = pd.Timestamp("2025-01-05")
+# Means over fewer trips are hidden (figures.py uses the same threshold).
+MIN_TRIPS_FOR_MEAN = 1000
 
 # Model colours of the Chapter 4 figures (src/models/evaluate.py).
 MODEL_COLOR = {

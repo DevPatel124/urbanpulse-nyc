@@ -6,6 +6,7 @@ loaders, helpers and charts are exercised together. Fuller end-to-end
 tests (more filter paths, the deployed app) are Week 7 work.
 """
 
+import time
 from datetime import date
 
 import pytest
@@ -17,6 +18,7 @@ from app.config import REPO_ROOT
 
 ENTRY = str(REPO_ROOT / "app" / "streamlit_app.py")
 TIMEOUT = 120
+WARM_RERUN_LIMIT_S = 1.0
 PAGES = {
     "overview": "Overview KPIs",
     "demand_map": "Demand Map",
@@ -55,6 +57,18 @@ def test_page_renders_without_errors(page, title):
     at = _open(page)
     _assert_clean(at)
     assert at.title[0].value == title
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_warm_rerun_is_fast(page):
+    """Cached pages must re-render quickly; a regression here once cost
+    the Forecast Explorer 2.3 s per interaction on the real data."""
+    at = _open(page)
+    started = time.perf_counter()
+    at.run()
+    elapsed = time.perf_counter() - started
+    assert not at.exception
+    assert elapsed < WARM_RERUN_LIMIT_S, f"{page}: {elapsed:.2f} s"
 
 
 def test_sidebar_shows_total_trips_from_manifest():

@@ -23,7 +23,8 @@ st.caption(
 )
 
 labels = helpers.zone_labels(zones)
-labels = {k: v for k, v in labels.items() if k in set(forecast["zone_id"])}
+present = set(forecast["zone_id"].unique())
+labels = {k: v for k, v in labels.items() if k in present}
 options = list(labels)
 totals = forecast.groupby("zone_id")["actual"].sum()
 busiest = int(totals.idxmax())

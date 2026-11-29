@@ -227,4 +227,136 @@ and Step 3.
   exceptions, including a window containing the DST hour (71 of 72 hours
   scored), a date range with no spikes and an empty method selection
   (both show `st.info`), and a service with no trips for the chosen method.
-- Repository (real data): results are recorded in the Step 4 entry.
+- Repository (real data, 2026-11-28): 42 helper tests passed, including
+  the two real-data checks (manifest metrics reproduced; all 6,250 spike
+  events match the Week 5 table); full suite 448 passed; flake8 clean.
+  The map legend now starts at <= 68.88 HVFHV pickups per day; the Forecast
+  Explorer opened on LaGuardia Airport, 8-14 Dec (168 hours, 134,399
+  pickups, MAE 124.71, WAPE 15.6%); the spike chart's tallest bars are
+  31 Dec, Thanksgiving (27 Nov) and 1 Nov, with 8,415 flagged zone-hours
+  in 6,250 events. Steps 2 and 3 were committed together (`bf46120`);
+  `.streamlit/config.toml` followed in `c82963c`.
+- Follow-up requested by the developer: the page caption's "Precomputed
+  in Week 5." was removed. The developer also asked why spikes cover only
+  Nov-Dec. Answer: only the test months have honest out-of-sample
+  forecasts (Jan-Aug trained the model; Sep-Oct tuned it and set the MAD
+  scale), so spikes elsewhere would be meaningless or circular. A
+  one-sentence scope note for the method text was offered and not
+  applied. A full-year spike view would need rolling-origin forecasts:
+  future work.
+
+## Deployment: GitHub and Streamlit Community Cloud (2026-11-28)
+
+Brought forward from Week 7 so the public URL and QR code exist before
+the presentation.
+
+**Goal.** Host the app publicly, with a link and QR code for the slides.
+
+**Prompt summary.** "Would I be able to launch it? I need to host the
+app live and attach its link/QR code on my ppt. I think we could do it
+using git/GitHub."
+
+**AI output.**
+- Checked the current Community Cloud documentation: apps deploy from a
+  GitHub repository and run from the repository root; the requirements
+  file next to the entrypoint is used before the root one; Python is
+  chosen under Advanced settings (default 3.12). This confirmed the slim
+  `app/requirements.txt` design.
+- A pre-push audit (clean tree, no secret-like files, no file over 10 MB
+  anywhere in history, repository size), the push commands and the deploy
+  settings: repository `DevPatel124/urbanpulse-nyc`, branch `main`, main
+  file `app/streamlit_app.py`, Python 3.13, custom subdomain.
+- A QR code (PNG and SVG) for https://urbanpulse-nyc.streamlit.app/,
+  decoded back in the sandbox to verify it.
+
+**Accepted / changed / rejected and why.**
+- Accepted a public repository: viewers need no login, and the audit
+  showed only code, docs, small report files and the 12.95 MB of
+  aggregates would be published (raw data stays git-ignored).
+- Changed during setup: GitHub rejects account passwords for `git push`,
+  so a fine-grained personal access token was created; its first version
+  returned 403 until it had Contents read and write on this repository.
+- Changed: Community Cloud added its own commit on GitHub ("Added Dev
+  Container Folder", `.devcontainer/devcontainer.json`), so the next push
+  was rejected. It was inspected first (`git log main..origin/main`), then
+  integrated with `git pull --rebase`; a force push was rejected because
+  it would have deleted that commit.
+
+**Verification.**
+- Audit: no uncommitted files, no secret-like files, no file over 10 MB in
+  any commit, about 21 MB of repository objects.
+- Live at https://urbanpulse-nyc.streamlit.app/. All five pages, opened in
+  a private window (no login), show the same results as the local run:
+  291.3M trips, 99.46% kept, $150.0M CBD fees, 10.41% test WAPE; the
+  LaGuardia zone panel; 8,415 flagged zone-hours in 6,250 events. Each
+  later push redeployed automatically.
+- QR code: decodes to the exact URL at 740 px and when shrunk to 200 px.
+
+## Step 4: Smoke tests, load times, edge cases and screenshots (2026-11-28)
+
+**Goal.** An AppTest smoke test of all five pages, load-time and edge-case
+checks, the screenshot set, this log and the Week 6 project note.
+
+**Prompt summary.** "These are the five pages that are working perfectly
+on the Streamlit Cloud, now what's the next step?", then questions about
+where to save screenshots and how to capture long pages.
+
+**AI output.**
+- `tests/test_app_smoke.py` (16 tests, all against the committed inputs
+  through the real entrypoint, each from a cold cache): every page
+  renders without exceptions or `st.error`; every page re-renders in
+  under 1 s once cached; the sidebar total equals the manifest's
+  `source_trips`; every Time Trends service; Demand Map drop-offs, Yellow
+  taxi and a zone change; a Forecast Explorer window of 1-3 Nov scores
+  71 hours (the DST hour is excluded); an empty method selection shows
+  `st.info`; a missing forecast file shows `st.error` with
+  `python -m src.models.evaluate`. The missing-file case points the
+  loader at a non-existent path, so no committed file is touched.
+- A load-time command (AppTest, cold cache vs warm re-render per page).
+- A screenshot checklist: one image per page section, taken in a private
+  window of the live app, plus a local screenshot of the missing-file
+  error (the file was moved away, then restored with `git restore`).
+  Images capped at 1600 px with `sips -Z 1600`.
+
+**Accepted / changed / rejected and why.**
+- Changed by the developer's measurement. The Mac load-time table showed
+  every page at 0.09-0.39 s cold and 0.01-0.03 s warm, except the
+  Forecast Explorer: 2.32 s cold and 2.25 s warm, so every click on that
+  page waited over 2 s. Cause: `set(forecast["zone_id"])` sat inside a
+  dict-comprehension condition, rebuilding a 385,032-row set 263 times
+  per render. The sandbox's synthetic forecast data (6 zones) had hidden
+  it; rebuilt at real scale (263 zones x 1,464 hours) it reproduced
+  (4.19 s warm), and building the set once gave 0.04 s warm and 0.64 s
+  cold. The warm-rerun guard was added and confirmed to fail on the old
+  code. Lesson: synthetic test data must match production size, not only
+  production schema, for performance checks.
+- Changed: the first Demand Map smoke test passed a display label where
+  the select box expects a zone ID; it now selects zone 1 (Newark Airport).
+- Changed: the screenshot checklist grew from 10 to 16 images when the
+  developer asked to cover sections below the fold; the developer combined
+  some sections and committed 13.
+- Rejected for Week 6: browser-driven end-to-end tests of the deployed app
+  (Week 7).
+
+**Verification.**
+- Repository (real data): 11 smoke tests passed and the full suite 459.
+  After the fix: 16 smoke tests passed in 2.78 s (the 11 earlier tests
+  took 8.80 s) and the full suite 464 passed; flake8 clean. The fix
+  (`a403f30`) was pushed and redeployed.
+- Mac load times before the fix (AppTest; cold = empty cache, warm =
+  re-render): Overview 0.39 / 0.01 s; Demand Map 0.14 / 0.02 s; Time
+  Trends 0.09 / 0.01 s; Forecast Explorer 2.32 / 2.25 s (fixed; now under
+  the 1 s guard); Anomaly Monitor 0.13 / 0.03 s.
+- Screenshots: 13 PNGs in `docs/screenshots/`, 5.4 MB in total.
+
+## Summary
+
+Week 6 built and deployed the five-page app in four verified steps plus
+an early deployment: 125 new tests (339 -> 464, all passing), flake8
+clean, live at https://urbanpulse-nyc.streamlit.app/. The AI wrote all
+code and tested it in its own sandbox on real-schema synthetic data,
+reviewing its own screenshots of the running app. The developer ran
+everything on the real data, and that real-data review drove four
+changes: the map's colour contrast (seen in a Step 2 screenshot), the
+Anomaly Monitor caption, the explanation of the spike period, and the
+Forecast Explorer slowdown that only the real-data timing exposed.

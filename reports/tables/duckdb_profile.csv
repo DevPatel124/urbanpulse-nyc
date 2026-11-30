@@ -1,0 +1,26 @@
+kind,name,builder,wall_s,duckdb_s,cpu_s,rows_scanned,row_groups_scanned,row_groups_total,bytes_read_mb,peak_memory_mb,spill_mb,rows_out,threads,memory_limit,top_operators,file,size_kb,cold_ms,warm_ms
+duckdb,trips count,count(*) as in build_aggregates.run,0.02,0.02,0.141,291315256.0,2390.0,2390.0,8.2,4.6,0.0,1.0,10.0,3.7 GiB,TABLE_SCAN (READ_PARQUET) 86%; PROJECTION 10%; UNGROUPED_AGGREGATE 4%,,,,
+duckdb,trips by service,build_panel.SOURCE_TOTALS_SQL,0.32,0.319,3.125,291315256.0,2390.0,2390.0,8.3,7.3,0.0,3.0,10.0,3.7 GiB,HASH_GROUP_BY 74%; PROJECTION 20%; TABLE_SCAN (READ_PARQUET) 5%,,,,
+duckdb,aggregate correlations,build_aggregates.q_correlations,22.396,22.388,222.677,291315256.0,2390.0,2390.0,3947.2,125.5,0.0,198.0,10.0,3.7 GiB,HASH_GROUP_BY 95%; TABLE_SCAN (READ_PARQUET) 4%; HASH_JOIN 1%,,,,
+duckdb,aggregate quantiles,build_aggregates.q_quantiles,11.699,11.696,116.05,291315256.0,2390.0,2390.0,3960.6,131.5,0.0,18.0,10.0,3.7 GiB,HASH_GROUP_BY 90%; TABLE_SCAN (READ_PARQUET) 6%; PROJECTION 2%,,,,
+duckdb,aggregate histograms,build_aggregates.q_histograms,7.863,7.861,76.74,291315256.0,2390.0,2390.0,3055.7,135.1,0.0,1362.0,10.0,3.7 GiB,HASH_GROUP_BY 38%; UNNEST 29%; PROJECTION 18%,,,,
+duckdb,panel counts,build_panel.COUNTS_SQL,0.984,0.983,9.62,291315256.0,2390.0,2390.0,614.9,366.6,0.0,2218119.0,10.0,3.7 GiB,HASH_GROUP_BY 63%; TABLE_SCAN (READ_PARQUET) 25%; PROJECTION 12%,,,,
+duckdb,hash sample,anomalies.sample_sql,1.752,1.75,16.744,291315256.0,2390.0,2390.0,3132.5,276.5,0.0,450000.0,10.0,3.7 GiB,TABLE_SCAN (READ_PARQUET) 51%; PROJECTION 21%; FILTER 18%,,,,
+app_loader,zones,,,,,,,,,,,,,,,data/aggregates/zones.parquet,19.5,48.3,0.095
+app_loader,taxi_zones,,,,,,,,,,,,,,,data/aggregates/taxi_zones.geojson,443.9,4.1,1.588
+app_loader,volume_daily,,,,,,,,,,,,,,,data/aggregates/volume_daily.parquet,164.7,3.9,0.098
+app_loader,volume_hourly,,,,,,,,,,,,,,,data/aggregates/volume_hourly.parquet,746.8,1.1,0.077
+app_loader,zone_stats,,,,,,,,,,,,,,,data/aggregates/zone_stats.parquet,229.3,1.4,0.084
+app_loader,zone_hourly,,,,,,,,,,,,,,,data/aggregates/zone_hourly.parquet,2246.6,5.3,0.556
+app_loader,cbd_monthly,,,,,,,,,,,,,,,data/aggregates/cbd_monthly.parquet,36.8,1.0,0.075
+app_loader,forecast_test,,,,,,,,,,,,,,,data/aggregates/forecast_test.parquet,1633.6,22.8,0.461
+app_loader,demand_spikes,,,,,,,,,,,,,,,data/aggregates/demand_spikes.parquet,132.6,2.5,0.075
+app_loader,anomalous_trips,,,,,,,,,,,,,,,data/aggregates/anomalous_trips.parquet,605.9,3.4,0.321
+app_loader,aggregates_manifest,,,,,,,,,,,,,,,data/aggregates/_manifest.json,4.8,0.4,0.046
+app_loader,forecast_manifest,,,,,,,,,,,,,,,data/aggregates/forecast_test_manifest.json,1.7,0.3,0.042
+app_loader,spikes_manifest,,,,,,,,,,,,,,,data/aggregates/demand_spikes_manifest.json,1.4,0.3,0.043
+app_loader,trips_manifest,,,,,,,,,,,,,,,data/aggregates/anomalous_trips_manifest.json,2.1,0.4,0.043
+app_loader,model_metrics,,,,,,,,,,,,,,,reports/tables/model_metrics.csv,1.4,1.0,0.087
+app_loader,trip_anomaly_profiles,,,,,,,,,,,,,,,reports/tables/trip_anomaly_profiles.csv,0.7,0.6,0.078
+app_loader,data_quality,,,,,,,,,,,,,,,reports/data_quality_report.json,46.5,2.3,0.074
+app_loader,all sources (check_all),,,,,,,,,,,,,,,,6318.3,40.5,3.72

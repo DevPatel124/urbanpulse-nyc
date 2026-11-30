@@ -1,11 +1,11 @@
-# UrbanPulse NYC — pinned dependencies (Python 3.11.x)
+# UrbanPulse NYC — pinned dependencies (Python 3.13)
 
 # --- Core data engine ---
 duckdb==2.0.0
 pyarrow==26.0.0
 polars==2.1.0
 pandas==3.1.0
-numpy==2.4.6            # newest line supporting Python 3.11
+numpy==2.4.6
 
 # --- Geospatial (TLC Taxi Zone shapefile) ---
 geopandas==1.2.0

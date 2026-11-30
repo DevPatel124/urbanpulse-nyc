@@ -360,3 +360,148 @@ everything on the real data, and that real-data review drove four
 changes: the map's colour contrast (seen in a Step 2 screenshot), the
 Anomaly Monitor caption, the explanation of the spike period, and the
 Forecast Explorer slowdown that only the real-data timing exposed.
+
+# Week 7: Integration, testing and deployment
+
+Same method as Week 6. The AI assistant (Claude) wrote code and ran it in
+its own sandbox: a copy of the repository rebuilt from an inspection bundle,
+with the exact pinned packages, synthetic data in the real schema, and a
+full-scale synthetic stand-in for the committed app inputs. The developer
+ran everything on the real data on the Mac and committed each verified
+step.
+
+## Week 7 Step 1: Inspection, dependency check and devcontainer (2026-11-29)
+
+**Goal.** Check the locked Week 7 decisions against the code, inspect the
+modules the new tests need, confirm the deployed app installs the slim
+requirements, and settle the Community Cloud devcontainer.
+
+**Prompt summary.** The Week 7 brief: frozen results (tests write only to
+tmp_path; only `reports/tables/duckdb_profile.{csv,md}` may be added), two
+decoupled pipeline E2E tests, App E2E filter tests, a requirements
+consistency test, read-only DuckDB profiling with app-load timing, a
+setup-first README, and a four-step plan. First request: read the Week 1-6
+notes and source files, flag only real conflicts, and give inspection
+commands before writing tests.
+
+**AI output.**
+- One inspection command that wrote git state, configuration,
+  requirements and the full source of every module and test not in the
+  Project into a single file.
+- A DuckDB 2.0 profiling probe and `tests/test_requirements_consistency.py`
+  (2 tests: app pins are exact `==` pins, and each matches the root pin).
+- Flags: `build_aggregates.run` hard-codes its spill folder under `data/`;
+  the Project's copies of `metrics.py` and `baselines.py` predated Week 5;
+  profiled query times would exclude the Parquet write.
+
+**Accepted / changed / rejected and why.**
+- Accepted JSON profiling over EXPLAIN ANALYZE. In DuckDB 2.0 the JSON
+  profile reports rows scanned, row groups, bytes read, peak memory and
+  spill plus per-operator timings (the layout changed from 1.x: there is
+  no top-level `children` list); EXPLAIN ANALYZE returns only a text plan.
+- Accepted removing `.devcontainer/`: Community Cloud never reads it, and
+  its Python 3.11 image conflicted with the Python 3.13 project.
+- Left the requirements test without the `e2e` marker: it checks
+  configuration, so `-m e2e` selects only end-to-end tests.
+- Kept the pins unchanged after the Cloud build log showed pyarrow 26.0.0
+  replaced by 24.0.0 (Cloud reports a known segfault): the swap is made by
+  the platform, and the live click-through checks the app on 24.0.0.
+
+**Verification.** Cloud build log: "Python dependencies were installed
+from /mount/src/urbanpulse-nyc/app/requirements.txt using uv" on Python
+3.13.18, so no second local environment was needed. Probe on the Mac:
+DuckDB 2.0.0 with the same JSON fields as the sandbox. Requirements test:
+2 passed, flake8 clean. Commit `7e947d0`.
+
+## Week 7 Step 2: End-to-end tests (2026-11-29)
+
+**Goal.** Fast end-to-end tests of the pipeline and the app that never
+touch committed results.
+
+**Prompt summary.** Locked decision 1 of the brief plus the inspection
+bundle: two decoupled pipeline tests with synthetic fixtures (data chain;
+modelling chain to the app contract), App E2E filter tests on all five
+pages, an `e2e` marker, total E2E runtime under 60 s.
+
+**AI output.**
+- `tests/test_e2e_pipeline.py`:
+  - (a) clean, validate, zones and build_aggregates through their command
+    lines into tmp_path, reconciling rows at every hand-off, checking the
+    Flex Fare offsets through to the aggregates, and ending at the app's
+    data contract;
+  - (b) build_panel, build_features, baselines and a small LightGBM fit on
+    a synthetic 263-zone catalog, then the forecast, spike and
+    trip-anomaly exports and the app's `check_all`;
+  - a guard fixture that fails if anything under `data/aggregates`,
+    `reports` or `models` changes, or if anything is added to `data/`.
+- `tests/test_e2e_app.py` (8 tests): one session through all five pages,
+  then each page's filters, with every expected value computed from the
+  input files.
+- The `e2e` marker in `setup.cfg`.
+
+**Accepted / changed / rejected and why.**
+- Accepted calling the export functions of `evaluate` and `anomalies`
+  instead of their `run()`: both require XGBoost and a complete demand
+  winner (the fallback named in the brief).
+- Accepted pointing `build_aggregates.REPO_ROOT` at tmp_path in the test
+  instead of editing the frozen module.
+- Accepted a full 263-zone synthetic catalog for test (b): `build_panel`
+  requires the complete grid, so the test runs at the real split sizes
+  (1,489,632 / 385,032 / 385,032 rows; 384,769 scored test zone-hours).
+- Accepted expected values computed from the data rather than hard-coded
+  Week 6 numbers, so the App E2E tests check file-to-screen wiring and
+  survive a rebuild.
+- Changed after the sandbox run: synthetic trips are cast to the canonical
+  column types (DuckDB `round()` returned DECIMAL, which pandas reads as
+  Python Decimal), and two spikes are injected on different days (one
+  spike day gave the Anomaly Monitor date slider equal minimum and maximum).
+- Not changed: `tests/test_anomalies.py` already creates and removes
+  `data/.duckdb_spill_anomalies` through `anomalies.run()`; recorded as a
+  limitation rather than editing Week 5 tests.
+
+**Verification.** Sandbox: the 286 existing tests of the copied modules
+passed on the rebuilt repository; the App E2E tests ran against a
+full-scale stand-in built with the real modules; breaking a caption total
+and ignoring the method filter made 3 tests fail; the guard caught a
+deliberate write to `reports/`. Mac: 10 E2E tests passed in 14.7 s
+(modelling chain 9.7 s); 476 passed in 77.6 s; flake8 clean. Commit
+`ec1aec3`.
+
+## Week 7 Step 3: DuckDB and app-load profiling (2026-11-29)
+
+**Goal.** Measure the heaviest pipeline queries and the app's data
+loading on the real data without changing anything.
+
+**Prompt summary.** Locked decision 2: one read-only script reusing the
+real query builders, DuckDB spill and profile files in a system temp
+folder, cold vs warm app loads, a committed summary table, and unit tests
+on a tiny synthetic catalog.
+
+**AI output.** `src/profiling/profile_queries.py` and
+`tests/test_profile_queries.py` (7 tests). The script profiles `count(*)`,
+the per-service scan, the three aggregate queries with the longest
+recorded builds, the zone-hour panel aggregation and the hash sample,
+then times all 17 app loaders cold and warm and writes
+`reports/tables/duckdb_profile.{csv,md}`.
+
+**Accepted / changed / rejected and why.**
+- Accepted running each real query as `CREATE TEMP TABLE ... AS`: no rows
+  are copied into Python, the optimizer cannot drop unused columns, and
+  nothing is written to disk. The sandbox confirmed that DuckDB 2.0
+  profiles such statements and allows temp tables on a read-only catalog.
+- Accepted choosing aggregates from the build times recorded in the
+  aggregates manifest instead of a fixed list.
+- Changed after the 18M-row sandbox run: the app-timing note now explains
+  that a loader's first cold call includes first-use costs, while the
+  `check_all` row reloads with the files already in the OS file cache.
+- Documented, not applied: the correlations query is the heaviest (95% of
+  its time is hash aggregation over 66 feature pairs). A sample-based
+  correlation would be faster, but Weeks 2-5 code is frozen.
+
+**Verification.** Sandbox: 18.4M-row hive-partitioned catalog with a 1 GB
+limit, 14.6 s, no spill and no temp folders left. Mac: 7 tests passed;
+full profile in 45.7 s over 291,315,256 trips (10 threads, 3.7 GiB limit):
+correlations 22.4 s (3.9 GB read), quantiles 11.7 s, histograms 7.9 s,
+panel aggregation 0.98 s, hash sample 1.75 s, peak memory at most 367 MB,
+no spill; app `check_all` 40.5 ms cold and 3.7 ms warm for 6.3 MB of
+inputs. 483 passed. Commit `ac21c63`.

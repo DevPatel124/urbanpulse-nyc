@@ -505,3 +505,55 @@ correlations 22.4 s (3.9 GB read), quantiles 11.7 s, histograms 7.9 s,
 panel aggregation 0.98 s, hash sample 1.75 s, peak memory at most 367 MB,
 no spill; app `check_all` 40.5 ms cold and 3.7 ms warm for 6.3 MB of
 inputs. 483 passed. Commit `ac21c63`.
+
+## Week 7 Step 4: README, release check and handoff (2026-11-29)
+
+**Goal.** A setup-first README, a final verification of the suite, a push
+to the live app with a manual click-through, and the Week 7 handoff for
+the report and slides.
+
+**Prompt summary.** Locked decision 4 (README contents: overview, live
+URL, hero screenshot, Mermaid architecture, quick start, full rebuild with
+actual Mac run times, testing and linting, layout, official TLC sources,
+limitations, AI-assisted note) and decision 3 (verify the live app after
+the final push; hold the v1.0 tag for Week 8).
+
+**AI output.**
+- A command that read the recorded run times from the pipeline manifests
+  and the ingest log, plus timed runs of zones and figures with their
+  outputs in `/tmp`.
+- `README.md`, a comment-only fix of the `requirements.txt` header
+  (Python 3.11 to 3.13), the Week 7 log entries, a 13-row live
+  click-through checklist, and `claude/week7-integration-release.md`.
+
+**Accepted / changed / rejected and why.**
+- Accepted only recorded or measured times in the README: ingest from
+  its log (about 8 minutes including verification), clean and validate
+  as the sum of their per-file manifest times (27 s and 71 s), zones and
+  figures timed on the Mac (3 s each). Model training uses the wall times
+  from the Week 5 notes (450 s and 470 s); the model manifest records
+  in-process times of 437.9 s and 460.0 s.
+- Changed the linting claim: `setup.cfg` sets flake8's limit to 100
+  characters; all code from Week 2 on fits in 79, and the 5 longer lines
+  are Week 1 URL constants. Kept the configuration rather than edit Week 1
+  files.
+- Changed three draft README statements before delivery: pandas does load
+  the 2.3M-row feature store (only raw trips never enter it), only the
+  pipeline E2E tests carry the committed-output guard, and the hardware
+  line states only what was measured (10 CPU cores).
+- Accepted checking the Mermaid diagram with the mermaid parser before
+  pushing (a deliberately broken diagram was rejected by the same check).
+- Held the v1.0 tag for the Week 8 code freeze, as the brief requires.
+
+**Verification.** 483 passed, flake8 clean. Commit `add56ee` pushed
+(`d598ade..add56ee`); the Cloud log shows the update pulled without a
+dependency reinstall ("Updated app!"), because `app/requirements.txt`
+did not change. GitHub renders the README with the screenshot and the
+architecture diagram. Live click-through in a private window: all 13
+checks passed, including the Overview cards (291.3M trips, 99.46% kept,
+$150.0M CBD fees, test WAPE 10.41%, -4.19 pts vs Ridge), LaGuardia at
+13,484.4 HVFHV pickups per day, the LaGuardia 8-14 Dec forecast window
+(168 hours, 134,399 pickups, MAE 124.71, WAPE 15.6%), the 1-3 Nov window
+with 71 scored hours and the DST marker, the spike headline (8,415
+zone-hours, 2.19%, 6,250 events), the Thanksgiving filter, the
+empty-method info message, and error-free navigation across all pages.
